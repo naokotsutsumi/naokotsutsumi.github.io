@@ -98,6 +98,22 @@ h1 small{font-size:16px;color:#888;margin-left:6px}
 .rinfo{font-size:19px;margin:6px 0}
 .newcard{display:inline-block;min-height:0;margin:10px;padding:10px 20px;border-radius:14px;font-weight:bold;font-size:20px}
 .rbtns{display:flex;gap:12px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+
+/* ガチャ */
+.gacha{background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 0 #e6d8b8;text-align:center}
+.gacha .lockmsg{color:#888;font-weight:bold;font-size:17px}
+.gacha .gbtn{font-size:22px;padding:12px 30px;margin:8px}
+.stickers{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.stk{aspect-ratio:1;border-radius:10px;background:#f1f1f1;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;color:#bbb}
+.stk.r1{background:#fbf6ee}.stk.r2{background:#eef1f5;box-shadow:0 0 0 2px #a8adb5 inset}.stk.r3{background:#fff6d1;box-shadow:0 0 0 2px #e0b020 inset}.stk.r4{background:linear-gradient(135deg,#ffffff,#e6ecff,#f3e6ff);box-shadow:0 0 0 2px #9b6bff inset}
+.stk small{position:absolute;right:3px;bottom:1px;font-size:11px;color:#555;font-weight:bold}
+.capsule{font-size:110px;display:inline-block}
+.capsule.shake{animation:cshake .9s}
+@keyframes cshake{10%,30%,50%,70%{transform:rotate(-14deg)}20%,40%,60%,80%{transform:rotate(14deg)}100%{transform:scale(1.2)}}
+.prize{font-size:110px;animation:pop2 .5s}
+@keyframes pop2{0%{transform:scale(.2)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.rarity{font-size:26px;font-weight:bold;margin:6px 0}
+@media(max-width:600px){.stickers{grid-template-columns:repeat(6,1fr)}}
 /* パスコード */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:10}
 .modal.on{display:flex}
@@ -120,6 +136,8 @@ h1 small{font-size:16px;color:#888;margin-left:6px}
 <div id="home" class="screen on">
   <header><h1>算数のうトレ<small>5年</small></h1><span class="pill" id="coinPill">🪙 0</span></header>
   <div class="grid" id="stageGrid"></div>
+  <div class="sec">🎰 ガチャ</div>
+  <div class="gacha" id="gachaBox"></div>
   <div class="sec">🃏 カードずかん</div>
   <div class="cards" id="cardGrid"></div>
   <div class="comp" id="comp">🎉 5まいコンプリート！ きみは算数マスターだ！ 🎉</div>
@@ -151,6 +169,13 @@ h1 small{font-size:16px;color:#888;margin-left:6px}
 
 <div class="pop" id="pop"></div>
 
+<div class="modal" id="gModal"><div class="mbox" style="width:360px">
+  <div id="gStage"></div>
+  <div class="rarity" id="gRare"></div>
+  <div style="font-size:22px;font-weight:bold" id="gName"></div>
+  <div id="gNew" style="color:#e05555;font-weight:bold;height:26px"></div>
+  <button class="btn main" id="gClose" style="margin-top:8px">OK</button>
+</div></div>
 <!-- パスコード -->
 <div class="modal" id="modal"><div class="mbox" id="mbox">
   <h2 id="mTitle">パスコードを入れてね</h2>
@@ -459,6 +484,7 @@ function renderHome(){
     c.appendChild(d);
   });
   $('comp').style.display=all?'block':'none';
+  if(typeof renderGacha==='function')renderGacha();
 }
 
 // ===== パスコード =====
@@ -542,6 +568,86 @@ function finish(){
 $('retryBtn').onclick=()=>start(cur);
 $('homeBtn').onclick=()=>{renderHome();show('home');};
 
+
+// ===== ガチャ =====
+const GACHA_COST=10;
+// 道具の絵（64×64）。fill は f（色またはグラデーション）
+const TOOLS=[
+ ['分度器','#7ec8ff',f=>`<path d="M6 46 A26 26 0 0 1 58 46 Z" fill="${f}" stroke="#555" stroke-width="2"/><path d="M22 46 A10 10 0 0 1 42 46 Z" fill="#fff" stroke="#555" stroke-width="1.5"/>${[0,30,60,90,120,150,180].map(a=>{const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return `<line x1="${32+c*26}" y1="${46-s*26}" x2="${32+c*21}" y2="${46-s*21}" stroke="#555" stroke-width="1.5"/>`}).join('')}<line x1="6" y1="46" x2="58" y2="46" stroke="#555" stroke-width="2"/>`],
+ ['コンパス','#ff8c42',f=>`<circle cx="32" cy="10" r="5" fill="${f}" stroke="#555" stroke-width="2"/><polygon points="29,13 35,13 22,54 17,52" fill="${f}" stroke="#555" stroke-width="2"/><polygon points="29,13 35,13 47,52 42,54" fill="${f}" stroke="#555" stroke-width="2"/><line x1="19.5" y1="53" x2="18" y2="60" stroke="#555" stroke-width="2"/><polygon points="42,53 47,53 45,60" fill="#444"/>`],
+ ['三角定規','#a0e07a',f=>`<polygon points="8,56 56,56 8,8" fill="${f}" stroke="#555" stroke-width="2"/><polygon points="16,48 36,48 16,28" fill="#fff" stroke="#555" stroke-width="1.5"/>${[14,20,26,32,38,44,50].map(x=>`<line x1="${x}" y1="56" x2="${x}" y2="52" stroke="#555" stroke-width="1.2"/>`).join('')}`],
+ ['ものさし','#ffd34d',f=>`<g transform="rotate(-30 32 32)"><rect x="2" y="24" width="60" height="16" rx="2" fill="${f}" stroke="#555" stroke-width="2"/>${[...Array(11)].map((_,i)=>`<line x1="${6+i*5.2}" y1="24" x2="${6+i*5.2}" y2="${i%5===0?33:29}" stroke="#555" stroke-width="1.2"/>`).join('')}</g>`],
+ ['そろばん','#c9895b',f=>`<rect x="4" y="12" width="56" height="40" rx="3" fill="${f}" stroke="#555" stroke-width="2"/><rect x="8" y="16" width="48" height="32" fill="#fff8ec"/><line x1="8" y1="26" x2="56" y2="26" stroke="#555" stroke-width="2"/>${[14,24,34,44,54].map(x=>`<line x1="${x-2}" y1="16" x2="${x-2}" y2="48" stroke="#999"/><ellipse cx="${x-2}" cy="21" rx="4" ry="2.6" fill="${f}" stroke="#555"/><ellipse cx="${x-2}" cy="33" rx="4" ry="2.6" fill="${f}" stroke="#555"/><ellipse cx="${x-2}" cy="40" rx="4" ry="2.6" fill="${f}" stroke="#555"/>`).join('')}`],
+ ['えんぴつ','#ff6b6b',f=>`<g transform="rotate(-45 32 32)"><rect x="8" y="26" width="38" height="12" fill="${f}" stroke="#555" stroke-width="2"/><polygon points="46,26 58,32 46,38" fill="#f5d6a8" stroke="#555" stroke-width="2"/><polygon points="54,30 58,32 54,34" fill="#333"/><rect x="4" y="26" width="5" height="12" fill="#ffb3c1" stroke="#555" stroke-width="2"/></g>`],
+ ['とけい','#c77dff',f=>`<circle cx="32" cy="34" r="24" fill="${f}" stroke="#555" stroke-width="2"/><circle cx="32" cy="34" r="18" fill="#fff" stroke="#555" stroke-width="1.5"/>${[...Array(12)].map((_,i)=>{const r=i*Math.PI/6;return `<circle cx="${32+Math.sin(r)*15}" cy="${34-Math.cos(r)*15}" r="1.2" fill="#555"/>`}).join('')}<line x1="32" y1="34" x2="32" y2="22" stroke="#333" stroke-width="2.5"/><line x1="32" y1="34" x2="41" y2="38" stroke="#333" stroke-width="2.5"/>`]
+];
+function mixW(hex,k){const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,f=c=>Math.round(c+(255-c)*k).toString(16).padStart(2,'0');return '#'+f(r)+f(g)+f(b);}
+const MATS=[
+ {pre:'木の',rare:1,g:['#f0cf9c','#c89058','#9a6332'],grain:true},
+ {pre:'プラスチックの',rare:1,plastic:true},
+ {pre:'シリコンの',rare:1,soft:true},
+ {pre:'銀の',rare:2,g:['#ffffff','#c9ccd1','#8e949c']},
+ {pre:'金の',rare:3,g:['#fff7c2','#f2c230','#b8860b']},
+ {pre:'プラチナの',rare:4,g:['#ffffff','#dfe7ff','#efd9ff','#c9d6f5']}];
+const ITEMS=[];MATS.forEach((mt,m)=>TOOLS.forEach((tl,ti)=>ITEMS.push({ti,m,name:mt.pre+tl[0],r:mt.rare})));
+let gid=0;
+function itemSvg(it,size){
+  const tl=TOOLS[it.ti],mt=MATS[it.m];gid++;
+  let defs='',fill=tl[1],extra='';
+  if(mt.g){const id='g'+gid;defs=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${mt.g.map((c,i)=>`<stop offset="${i/(mt.g.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`;fill=`url(#${id})`;}
+  if(mt.soft)fill=mixW(tl[1],0.55);
+  if(mt.grain){const id='w'+gid;defs+=`<defs><pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><rect width="8" height="8" fill="url(#g${gid})"/><path d="M0 4 Q4 2 8 4" stroke="#7a4a20" stroke-width=".7" fill="none" opacity=".5"/></pattern></defs>`;fill=`url(#${id})`;}
+  let body=tl[2](fill);
+  if(mt.plastic)body=`<g opacity=".78">${body}</g><path d="M14 14 L24 10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
+  if(mt.soft)body=`<g style="filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))">${body.replace(/stroke="#555"/g,'stroke="'+mixW(tl[1],0.1)+'"')}</g>`;
+  const spark=mt.rare===4?`<text x="50" y="14" font-size="14">✨</text><text x="2" y="62" font-size="11">✨</text>`:mt.rare===3?`<text x="50" y="14" font-size="12">✨</text>`:'';
+  return `<svg viewBox="0 0 64 64" width="${size}" height="${size}">${defs}${body}${spark}</svg>`;
+}
+const RATE={1:0.6,2:0.28,3:0.1,4:0.02};
+const RLABEL=['','★ ふつう','★★ 銀！','★★★ 金！！','★★★★ プラチナ！！！'],RCOL=['','#888','#7b8794','#d4a017','#9b6bff'];
+if(!data.tools)data.tools={};
+// 前の版で集めたものを引きつぐ
+(function(){
+  const add=i=>{data.tools[i]=(data.tools[i]||0)+1;};
+  let changed=false;
+  if(data.goods){ // 道具版（ふつう・銀・金・プラチナ ×7）
+    for(const k in data.goods){const n=data.goods[k],m=Math.floor(k/7),ti=k%7;const to=[7,21,28,35][m]+ti;for(let c=0;c<n;c++)add(to);}
+    delete data.goods;changed=true;}
+  if(data.items){ // シール版（ふつう18・レア9・スーパーレア3）
+    for(const k in data.items){const i=Number(k),n=data.items[k];const to=i<18?i:i<27?21+(i-18)%7:28+(i-27);for(let c=0;c<n;c++)add(to);}
+    delete data.items;changed=true;}
+  if(changed)save();
+})();
+
+function allTried(){return data.best.every(b=>b!==null);}
+function renderGacha(){
+  const box=$('gachaBox');const got=Object.keys(data.tools).length;
+  if(!allTried()){const left=data.best.filter(b=>b===null).length;
+    box.innerHTML=`<div class="capsule" style="font-size:60px;filter:grayscale(1);opacity:.5">🎁</div><div class="lockmsg">5つのステージに 1回ずつ ちょうせんすると ガチャが 出てくるよ！<br>（あと ${left}ステージ）</div>`;return;}
+  box.innerHTML=`<div style="font-size:18px;font-weight:bold">コイン ${GACHA_COST}まいで 1回！ 算数グッズを集めよう（${got} / ${ITEMS.length}）</div>`+
+    `<button class="btn main gbtn" id="gBtn" ${data.coins<GACHA_COST?'disabled style="opacity:.5"':''}>🎰 ガチャをまわす（🪙${GACHA_COST}）</button>`+
+    (data.coins<GACHA_COST?`<div class="lockmsg">コインが あと ${GACHA_COST-data.coins}まい たりないよ</div>`:'')+
+    `<div class="stickers">${ITEMS.map((it,i)=>data.tools[i]?`<div class="stk r${it.r}" title="${it.name}">${itemSvg(it,'78%')}${data.tools[i]>1?`<small>×${data.tools[i]}</small>`:''}</div>`:`<div class="stk">？</div>`).join('')}</div>`+
+    (got===ITEMS.length?`<div class="comp" style="display:block">🎊 算数グッズを ぜんぶ集めた！ すごい！ 🎊</div>`:'');
+  const b=$('gBtn');if(b&&data.coins>=GACHA_COST)b.onclick=spin;
+}
+function spin(){
+  if(data.coins<GACHA_COST)return;
+  data.coins-=GACHA_COST;
+  const x=Math.random();const r=x<RATE[4]?4:x<RATE[4]+RATE[3]?3:x<RATE[4]+RATE[3]+RATE[2]?2:1;
+  const pool=ITEMS.map((it,i)=>[it,i]).filter(([it])=>it.r===r);
+  const [it,i]=pick(pool);
+  const isNew=!data.tools[i];data.tools[i]=(data.tools[i]||0)+1;save();
+  $('gRare').textContent='';$('gName').textContent='';$('gNew').textContent='';$('gClose').style.visibility='hidden';
+  $('gStage').innerHTML='<div class="capsule shake">🎁</div>';$('gModal').classList.add('on');beep([523,587,659,698],.12);
+  setTimeout(()=>{
+    $('gStage').innerHTML=`<div class="prize">${itemSvg(it,140)}</div>`;
+    $('gRare').textContent=RLABEL[r];$('gRare').style.color=RCOL[r];
+    $('gName').textContent=it.name;$('gNew').textContent=isNew?'NEW！ はじめてゲット！':'もっているグッズ（'+data.tools[i]+'こ目）';
+    $('gClose').style.visibility='visible';r>=3?sFan():sGood();
+  },1000);
+}
+$('gClose').onclick=()=>{$('gModal').classList.remove('on');renderHome();};
 renderHome();
 </script>
 </body>
