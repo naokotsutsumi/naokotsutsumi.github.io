@@ -144,6 +144,20 @@ main{max-width:760px;margin:auto;padding-block:18px 40px;padding-left:max(4vw,16
 .feed.grew{background:#fff6cf;border-color:var(--gold)}
 @media(max-width:600px){.proom{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.rattle,.got,.egg.wob{animation:none}}
+@media(min-width:760px){
+main:has(.mgrid){max-width:1200px}
+body:has(.mgrid) .hin{max-width:1200px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,30vw,360px);gap:clamp(16px,2.4vw,28px);align-items:start}
+.mleft{grid-column:1;grid-row:1}
+.mright{grid-column:2;grid-row:1;position:sticky;top:16px}
+.mright .ozcard{grid-template-columns:1fr;text-align:center;padding:22px 18px;margin:0}
+.mright .pbox{width:min(200px,100%);height:clamp(150px,18vw,200px);margin:auto}
+.mright .pbox .pet.s1{font-size:70px}.mright .pbox .pet.s2{font-size:96px}.mright .pbox .pet.s3{font-size:120px}
+.mright .pbox .egg{--w:110px}
+.mright .ozt{font-size:24px}
+.mright .ozb{justify-content:center;flex-direction:column}
+.mright .ozb .btn{width:100%;font-size:20px;min-height:58px}
+}
 [hidden]{display:none!important}
 .pad{background:var(--card);border-radius:24px;padding:20px;width:min(340px,100%);text-align:center}
 .pad h3{margin:0 0 6px;font-size:20px}
@@ -264,7 +278,7 @@ function say(text, times) {
 /* ---- メニュー ---- */
 function menu() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
-  app.innerHTML = ozCard() + `<p class="lead">レベルをえらんでね。1回 ${NUM_Q}問・1問${POINT}点・100点まんてん。正解した数だけコインがたまるよ。</p>
+  app.innerHTML = `<div class="mgrid"><aside class="mright">${ozCard()}</aside><div class="mleft"><p class="lead">レベルをえらんでね。1回 ${NUM_Q}問・1問${POINT}点・100点まんてん。正解した数だけコインがたまるよ。</p>
   <div class="levels">${[1, 2, 3, 4, 5].map(n => {
     const L = LEVELS[n], open = save.unlocked.includes(n), b = save.best[n];
     return `<button class="lv ${open ? '' : 'locked'}" data-lv="${n}">
@@ -272,7 +286,7 @@ function menu() {
       <div><h2>${L.name}</h2><p>${L.how}　<span class="ex en">${L.ex}</span></p></div>
       <div class="st">${open ? (b != null ? `さいこう<br>${b}点` : 'スタート') : '<span class="lock">🔒</span><br>パスコード'}</div></button>`;
   }).join('')}</div>
-  <p class="note">レベル2〜5は、先生からパスコードを教えてもらってね。</p>`;
+  <p class="note">レベル2〜5は、先生からパスコードを教えてもらってね。</p></div></div>`;
   bindOzCard();
   app.querySelectorAll('.lv').forEach(b => b.onclick = () => {
     actx();
@@ -486,7 +500,7 @@ function ozCard() {
   const a = save.activePet && PET[save.activePet] ? save.activePet : null, n = Object.keys(save.pets).length;
   return `<div class="ozcard"><div class="pbox">${a ? petView(a, 'mid') : '<div class="egg mid" style="--c:#ddd"></div>'}</div>
     <div><h2 class="ozt">英単語ペット ${a && stageOf(save.pets[a]) ? `<span class="en">${a}</span>` : ''}</h2>
-    <p class="ozp">${a ? `${STAGE[stageOf(save.pets[a])]}・${nextText(a)}<br>正解した数だけ えさをあげられるよ。` : `コイン${GACHA_COST}まいで ガチャをひくと たまごが出るよ。`}　なかま <b class="en">${n} / ${PETS.length}</b></p>
+    <p class="ozp">${a ? `いまは ${STAGE[stageOf(save.pets[a])]}。${nextText(a)}<br>正解した数だけ えさをあげられるよ。` : `コイン${GACHA_COST}まいで ガチャをひくと たまごが出るよ。`}<br>なかま <b class="en">${n} / ${PETS.length}</b></p>
     <div class="ozb"><button class="btn gold" id="toGacha">🎁 ガチャ</button><button class="btn sub" id="toRoom">🏠 ペットのへや</button></div></div></div>`;
 }
 function bindOzCard() {
