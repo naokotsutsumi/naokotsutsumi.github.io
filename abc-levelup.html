@@ -100,40 +100,50 @@ main{max-width:760px;margin:auto;padding-block:18px 40px;padding-left:max(4vw,16
 .submit p span{display:block;white-space:nowrap}
 .submit p{margin:0;font-size:clamp(19px,3vw,28px);font-weight:900;line-height:1.35;color:var(--ink)}
 @media(max-width:560px){.submit{grid-template-columns:1fr;text-align:center}}
-.ozcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border:3px solid var(--gold);border-radius:22px;padding:10px 16px;margin-bottom:16px}
-.ozmini{width:118px;height:170px;border-radius:14px;display:block}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.modal{position:fixed;inset:0;background:rgba(10,20,35,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.ozcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--card);border:3px solid var(--gold);border-radius:22px;padding:12px 16px;margin-bottom:16px}
+.pbox{width:120px;height:120px;display:grid;place-items:center;background:var(--gold2);border-radius:18px}
 .ozt{margin:0;font-size:21px}
 .ozp{margin:2px 0 10px;color:var(--sub);font-size:15px;font-weight:700}
 .ozb{display:flex;gap:10px;flex-wrap:wrap}
 .ozb .btn{font-size:18px;padding:10px 18px;min-height:48px}
-.ozch{width:64px;height:92px;border-radius:10px}
-.closet{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
-.bigoz svg{width:100%;display:block;border-radius:22px;border:3px solid var(--line)}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.tabs button{font:700 16px "Zen Maru Gothic",sans-serif;padding:8px 14px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
-.tile{border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:6px;text-align:center;cursor:pointer;font:700 13px/1.3 "Zen Maru Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px}
-.tile svg{width:100%;height:78px;display:block;background:#fff;border-radius:10px}
-.tile.on{border-color:var(--gold);background:var(--gold2)}
-.tile.lock{opacity:.55;cursor:default}
-.none{height:78px;width:100%;display:grid;place-items:center;font-size:30px;color:var(--sub);background:var(--bg);border-radius:10px}
+.egg{--w:70px;width:var(--w);height:calc(var(--w)*1.25);border-radius:50% 50% 46% 46%/60% 60% 40% 40%;border:3px solid #2b2b2b;background:radial-gradient(circle at 30% 35%,#fff 0 9%,transparent 10%),radial-gradient(circle at 68% 58%,#fff 0 11%,transparent 12%),radial-gradient(circle at 40% 75%,#fff 0 7%,transparent 8%),var(--c);box-shadow:inset -8px -6px 0 rgba(0,0,0,.08);margin:auto}
+.egg.sm{--w:44px}.egg.mid{--w:72px}.egg.big{--w:130px}
+.egg.wob{animation:wob 1.2s infinite}
+@keyframes wob{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-10deg)}86%{transform:rotate(10deg)}94%{transform:rotate(-5deg)}}
+.pet{line-height:1;text-align:center;position:relative}
+.pet.s1{font-size:44px}.pet.s2{font-size:62px}.pet.s3{font-size:80px}
+.pet.sm{transform:scale(.7)}.pet.mid{}.pet.big{transform:scale(2);margin:40px 0}
+.pet i{position:absolute;right:-14px;top:-10px;font-size:.4em;font-style:normal}
+.proom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center;margin-bottom:16px}
+.pstage{min-height:220px;display:grid;place-items:center;background:linear-gradient(#cfeeff,#e9f8e0 70%,#b6e39a 70%);border-radius:18px}
+.pname{font-size:clamp(36px,7vw,52px);font-weight:700;margin:0;line-height:1.1}
+.pbar{height:16px;background:var(--blue2);border-radius:99px;overflow:hidden;margin:6px 0}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#7bd389,#2fb36b);border-radius:99px}
+.h3{font-size:19px;margin:6px 0 10px}
+.h3 small{font-size:14px;color:var(--sub)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.pc{border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:8px 4px;text-align:center;cursor:pointer;font:700 15px/1.3 "Zen Maru Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:118px;justify-content:flex-end}
+.pc .en{font-size:17px}
+.pc.on{border-color:var(--gold);background:var(--gold2)}
+.pc.lock{opacity:.55;cursor:default}
+.qq{font-size:34px;color:var(--sub);font-weight:900;height:56px;display:grid;place-items:center}
 .rare{color:#e0a100;font-weight:900;margin:0}
+.big2{font-size:30px}
 .gacha{text-align:center}
 .mach{width:min(240px,70vw);height:auto}
 .rattle{animation:rat .13s 9}
 @keyframes rat{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 .gmsg{font-weight:700;font-size:18px;min-height:30px}
-.got{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:center;text-align:left;animation:pop .5s}
-.gotoz svg{width:100%;display:block;border-radius:18px;border:4px solid var(--gold)}
-.got.r3 .gotoz svg{box-shadow:0 0 0 6px #ffe680,0 0 24px #f5c400}
-.big2{font-size:34px}
-.gname{font-size:clamp(26px,5vw,36px);font-weight:900;margin:0}
-.gsub{color:var(--sub);font-weight:700;margin:4px 0 0}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-@media(max-width:640px){.closet{grid-template-columns:1fr}.bigoz{max-width:240px;margin:auto}.got{grid-template-columns:1fr;text-align:center}.gotoz{max-width:200px;margin:auto}}
-.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
-.modal{position:fixed;inset:0;background:rgba(10,20,35,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.got{animation:pop .5s;padding-top:10px}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.feed{display:flex;align-items:center;gap:16px;background:#eaf8ea;border:3px solid #2fb36b;border-radius:20px;padding:10px 16px;margin-bottom:12px;color:#14253a;font-weight:700}
+.feed>div{flex:1}
+.feed p{margin:2px 0}
+.feed.grew{background:#fff6cf;border-color:var(--gold)}
+@media(max-width:600px){.proom{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.rattle,.got,.egg.wob{animation:none}}
 [hidden]{display:none!important}
 .pad{background:var(--card);border-radius:24px;padding:20px;width:min(340px,100%);text-align:center}
 .pad h3{margin:0 0 6px;font-size:20px}
@@ -145,7 +155,7 @@ main{max-width:760px;margin:auto;padding-block:18px 40px;padding-left:max(4vw,16
 .keys button:active{background:var(--blue2)}
 .pmsg{min-height:26px;color:var(--ng);font-weight:700;margin-top:8px}
 .note{font-size:14px;color:var(--sub);text-align:center;margin-top:18px}
-@media (prefers-reduced-motion:reduce){.shake,.fall,.rattle,.got{animation:none}}
+@media (prefers-reduced-motion:reduce){.shake,.fall{animation:none}}
 </style>
 </head>
 <body>
@@ -173,162 +183,6 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const ABC = 'abcdefghijklmnopqrstuvwxyz'.split('');
 const showCoins = n => { $('#coins').textContent = n; };
 showCoins(save.coins);
-/* ===== 大づっち きせかえ ===== */
-const GACHA_COST = 10;
-const SLOTS = [
-  ['hat', 'ぼうし'], ['gl', 'めがね'], ['top', 'ふく'], ['bt', 'ズボン'], ['sh', 'くつ'], ['hd', 'もちもの'], ['bg', 'はいけい']
-];
-const OPTIONAL = ['hat', 'gl', 'hd'];
-const ITEMS = [
-  { id: 'bg_sky', slot: 'bg', name: '青空', def: 1 },
-  { id: 'bg_class', slot: 'bg', name: '教室の黒板' },
-  { id: 'bg_night', slot: 'bg', name: '星空' },
-  { id: 'bg_snow', slot: 'bg', name: '雪の日' },
-  { id: 'bg_aso', slot: 'bg', name: '阿蘇山', r: 2 },
-  { id: 'hat_cap', slot: 'hat', name: '赤いぼうし' },
-  { id: 'hat_beanie', slot: 'hat', name: 'ニットぼう' },
-  { id: 'hat_hachi', slot: 'hat', name: 'はちまき' },
-  { id: 'hat_straw', slot: 'hat', name: 'むぎわらぼうし' },
-  { id: 'hat_grad', slot: 'hat', name: 'はかせぼうし' },
-  { id: 'hat_santa', slot: 'hat', name: 'サンタぼうし', r: 2 },
-  { id: 'hat_crown', slot: 'hat', name: '金のかんむり', r: 3 },
-  { id: 'gl_round', slot: 'gl', name: 'まるめがね' },
-  { id: 'gl_sun', slot: 'gl', name: 'サングラス' },
-  { id: 'gl_star', slot: 'gl', name: 'スターめがね', r: 2 },
-  { id: 'top_white', slot: 'top', name: 'いつものシャツ', def: 1 },
-  { id: 'top_red', slot: 'top', name: '赤いセーター' },
-  { id: 'top_border', slot: 'top', name: 'ボーダーシャツ' },
-  { id: 'top_soccer', slot: 'top', name: 'サッカーユニフォーム' },
-  { id: 'top_happi', slot: 'top', name: 'おまつりのはっぴ', r: 2 },
-  { id: 'top_santa', slot: 'top', name: 'サンタの服', r: 3 },
-  { id: 'bt_blue', slot: 'bt', name: '青い半ズボン', def: 1 },
-  { id: 'bt_red', slot: 'bt', name: '赤い半ズボン' },
-  { id: 'bt_black', slot: 'bt', name: '黒い半ズボン' },
-  { id: 'bt_denim', slot: 'bt', name: 'デニムの半ズボン' },
-  { id: 'sh_pink', slot: 'sh', name: 'ピンクのくつ', def: 1 },
-  { id: 'sh_blue', slot: 'sh', name: '青いくつ' },
-  { id: 'sh_red', slot: 'sh', name: '赤いくつ' },
-  { id: 'sh_gold', slot: 'sh', name: '金のくつ', r: 3 },
-  { id: 'hd_kendama', slot: 'hd', name: 'けん玉', def: 1 },
-  { id: 'hd_ball', slot: 'hd', name: 'サッカーボール' },
-  { id: 'hd_racket', slot: 'hd', name: 'テニスラケット' },
-  { id: 'hd_pencil', slot: 'hd', name: 'えんぴつ' },
-  { id: 'hd_flag', slot: 'hd', name: 'ABCの旗', r: 2 }
-];
-const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
-const DEF_WEAR = { bg: 'bg_sky', top: 'top_white', bt: 'bt_blue', sh: 'sh_pink', hd: 'hd_kendama', hat: null, gl: null };
-if (!save.owned) save.owned = ITEMS.filter(i => i.def).map(i => i.id);
-if (!save.wear) save.wear = Object.assign({}, DEF_WEAR);
-
-const K = 'stroke="#2b2b2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
-const YEL = '#fbef8a';
-let ozUid = 0;
-
-function ozBg(id) {
-  const ground = (c) => `<rect x="0" y="372" width="300" height="48" fill="${c}"/>`;
-  if (id === 'bg_class') return `<rect width="300" height="420" fill="#f3e6cf"/><rect x="20" y="24" width="260" height="150" rx="6" fill="#2f5d46" stroke="#8a5a2b" stroke-width="8"/>
-    <text x="40" y="92" font-family="Andika,sans-serif" font-size="44" fill="#fff" opacity=".9">A a B b</text><text x="40" y="150" font-family="Andika,sans-serif" font-size="44" fill="#ffe680" opacity=".9">C c D d</text>${ground('#c58f55')}`;
-  if (id === 'bg_night') { let s = ''; for (let i = 0; i < 26; i++) s += `<circle cx="${(i * 97) % 290 + 5}" cy="${(i * 53) % 220 + 10}" r="${i % 3 + 1.5}" fill="#fff7c2"/>`; return `<rect width="300" height="420" fill="#1b2a5a"/>${s}<circle cx="248" cy="58" r="26" fill="#fff1a8"/><circle cx="236" cy="50" r="24" fill="#1b2a5a"/>${ground('#24365f')}`; }
-  if (id === 'bg_snow') { let s = ''; for (let i = 0; i < 40; i++) s += `<circle cx="${(i * 71) % 296 + 2}" cy="${(i * 37) % 360 + 6}" r="${i % 3 + 2}" fill="#fff"/>`; return `<rect width="300" height="420" fill="#cfe3f5"/>${s}<path d="M0 372 Q150 352 300 372 V420 H0Z" fill="#fff"/>`; }
-  if (id === 'bg_aso') return `<rect width="300" height="420" fill="#aee0ff"/><path d="M-10 300 L70 150 L110 175 L150 120 L200 170 L240 140 L310 300Z" fill="#4f9d5a"/><path d="M128 140 L150 120 L172 140Z" fill="#7a6a5a"/>
-    <circle cx="150" cy="96" r="14" fill="#fff" opacity=".9"/><circle cx="164" cy="80" r="16" fill="#fff" opacity=".85"/><circle cx="182" cy="62" r="18" fill="#fff" opacity=".8"/><path d="M0 300 Q150 270 300 300 V420 H0Z" fill="#7cc576"/>`;
-  return `<rect width="300" height="420" fill="#bfe6ff"/><circle cx="50" cy="60" r="18" fill="#fff"/><circle cx="72" cy="56" r="22" fill="#fff"/><circle cx="94" cy="62" r="16" fill="#fff"/>${ground('#9bd77f')}`;
-}
-
-function ozTop(id, cid) {
-  const shirt = 'M110 200 L190 200 L218 228 L200 248 L192 240 L192 292 L108 292 L108 240 L100 248 L82 228 Z';
-  const col = { top_white: '#ffffff', top_red: '#d9393b', top_border: '#ffffff', top_soccer: '#1f6fd6', top_happi: '#24396b', top_santa: '#d62e2e' }[id] || '#fff';
-  let deco = '';
-  if (id === 'top_border') for (let y = 208; y < 292; y += 16) deco += `<rect x="70" y="${y}" width="160" height="8" fill="#2c6bd6"/>`;
-  if (id === 'top_soccer') deco = `<rect x="70" y="200" width="160" height="10" fill="#fff"/><text x="150" y="276" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="40" fill="#fff">10</text>`;
-  if (id === 'top_happi') deco = `<rect x="128" y="196" width="12" height="100" fill="#fff"/><rect x="160" y="196" width="12" height="100" fill="#fff"/><text x="150" y="272" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="'Zen Maru Gothic',sans-serif">祭</text>`;
-  if (id === 'top_santa') deco = `<rect x="70" y="280" width="160" height="14" fill="#fff"/><rect x="70" y="256" width="160" height="12" fill="#2b2b2b"/><rect x="140" y="253" width="20" height="18" rx="3" fill="none" stroke="#f5c400" stroke-width="4"/><circle cx="150" cy="226" r="5" fill="#fff"/>`;
-  const collar = id === 'top_santa' ? `<path d="M118 200 Q150 220 182 200 Q150 212 118 200Z" fill="#fff" ${K}/>`
-    : id === 'top_red' ? `<path d="M128 200 Q150 216 172 200" fill="none" ${K}/>`
-    : id === 'top_happi' ? '' : `<path d="M132 200 L150 218 L168 200 L162 195 L150 207 L138 195 Z" fill="#fff" ${K}/>`;
-  const buttons = (id === 'top_white' || id === 'top_border') ? `<circle cx="150" cy="230" r="3.5" fill="#2b2b2b"/><circle cx="150" cy="248" r="3.5" fill="#2b2b2b"/>` : '';
-  const sus = id === 'top_white' ? `<path d="M124 202 L124 290 M176 202 L176 290" stroke="#1f5fc4" stroke-width="9"/>` : '';
-  return `<clipPath id="${cid}"><path d="${shirt}"/></clipPath><path d="${shirt}" fill="${col}"/><g clip-path="url(#${cid})">${deco}</g>${sus}<path d="${shirt}" fill="none" ${K}/>${collar}${buttons}`;
-}
-
-function ozBottom(id) {
-  const col = { bt_blue: '#1f62c8', bt_red: '#d6403a', bt_black: '#2e2e36', bt_denim: '#4a78b0' }[id] || '#1f62c8';
-  const d = 'M106 286 L194 286 L200 342 L157 342 L150 314 L143 342 L100 342 Z';
-  const extra = id === 'bt_denim' ? `<path d="M112 296 Q122 304 132 296 M168 296 Q178 304 188 296" fill="none" stroke="#f0c060" stroke-width="2" stroke-dasharray="4 3"/>` : '';
-  return `<path d="${d}" fill="${col}" ${K}/>${extra}`;
-}
-
-function ozShoes(id) {
-  const col = { sh_pink: '#f7b6d2', sh_blue: '#3a8de0', sh_red: '#e03a3a', sh_gold: '#f5c400' }[id] || '#f7b6d2';
-  const shine = id === 'sh_gold' ? `<path d="M112 390 l4 -6 M184 390 l4 -6" stroke="#fff" stroke-width="3"/>` : '';
-  return `<path d="M104 398 Q104 382 128 382 Q148 382 148 398 Z" fill="${col}" ${K}/><path d="M152 398 Q152 382 172 382 Q196 382 196 398 Z" fill="${col}" ${K}/><path d="M104 398 H148 M152 398 H196" stroke="#2b2b2b" stroke-width="3"/>${shine}`;
-}
-
-function ozHand(id) {
-  if (id === 'hd_kendama') return `<path d="M234 230 Q250 250 222 286" fill="none" stroke="#555" stroke-width="1.5"/><circle cx="236" cy="218" r="15" fill="#b88a55" ${K}/><path d="M223 212 Q236 222 250 214" fill="none" stroke="#1f62c8" stroke-width="4"/>
-    <path d="M216 312 L216 262" stroke="#2b2b2b" stroke-width="11" stroke-linecap="round"/><path d="M216 312 L216 262" stroke="#c99a62" stroke-width="6" stroke-linecap="round"/><rect x="202" y="254" width="28" height="12" rx="5" fill="#c99a62" ${K}/>`;
-  if (id === 'hd_ball') return `<circle cx="240" cy="296" r="22" fill="#fff" ${K}/><path d="M240 286 l9 7 -3 11 h-12 l-3 -11z" fill="#2b2b2b"/>`;
-  if (id === 'hd_racket') return `<path d="M216 300 L234 268" stroke="#2b2b2b" stroke-width="10" stroke-linecap="round"/><path d="M216 300 L234 268" stroke="#e55" stroke-width="5" stroke-linecap="round"/>
-    <ellipse cx="246" cy="242" rx="20" ry="27" fill="#fffbe0" stroke="#e55" stroke-width="5" transform="rotate(25 246 242)"/><path d="M236 222 L256 262 M228 232 L248 270 M246 216 L262 252 M228 248 L262 236 M232 258 L262 246" stroke="#bbb" stroke-width="1.5"/>`;
-  if (id === 'hd_pencil') return `<g transform="rotate(25 216 300)"><rect x="209" y="236" width="14" height="80" fill="#ffcf33" ${K}/><path d="M209 236 L216 218 L223 236Z" fill="#f2d2a2" ${K}/><path d="M213 226 L216 218 L219 226Z" fill="#2b2b2b"/><rect x="209" y="308" width="14" height="10" fill="#f48fb1" ${K}/></g>`;
-  if (id === 'hd_flag') return `<path d="M216 322 L216 222" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M218 224 H278 V262 H218Z" fill="#fff" ${K}/><text x="248" y="252" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="24" fill="#e03a3a">ABC</text>`;
-  return '';
-}
-
-function ozHat(id) {
-  if (id === 'hat_cap') return `<path d="M96 74 Q150 4 204 74 Z" fill="#e03a3a" ${K}/><path d="M196 72 Q228 70 246 82 Q220 86 198 80Z" fill="#c22" ${K}/><circle cx="150" cy="32" r="5" fill="#c22"/>`;
-  if (id === 'hat_beanie') return `<path d="M94 82 Q150 -6 206 82 Z" fill="#2a9d8f" ${K}/><rect x="88" y="70" width="124" height="20" rx="8" fill="#21867a" ${K}/><circle cx="150" cy="22" r="12" fill="#f4f1de" ${K}/>`;
-  if (id === 'hat_hachi') return `<rect x="66" y="70" width="168" height="18" rx="4" fill="#fff" ${K}/><circle cx="150" cy="79" r="7" fill="#e03a3a"/><path d="M232 78 L262 64 L258 80 Z M232 80 L262 96 L250 82Z" fill="#fff" ${K}/>`;
-  if (id === 'hat_straw') return `<ellipse cx="150" cy="70" rx="92" ry="17" fill="#ecc66b" ${K}/><path d="M106 70 Q110 12 150 12 Q190 12 194 70Z" fill="#f2d283" ${K}/><path d="M108 56 Q150 64 192 56 L193 68 Q150 76 107 68Z" fill="#e03a3a"/>`;
-  if (id === 'hat_grad') return `<rect x="112" y="48" width="76" height="28" fill="#2b2b2b" ${K}/><path d="M76 46 L150 18 L224 46 L150 74Z" fill="#333" ${K}/><path d="M150 46 L206 56 L206 84" fill="none" stroke="#f5c400" stroke-width="4"/><circle cx="206" cy="88" r="5" fill="#f5c400"/>`;
-  if (id === 'hat_santa') return `<path d="M96 70 Q130 -6 206 14 Q186 36 204 70Z" fill="#e03a3a" ${K}/><rect x="86" y="62" width="128" height="22" rx="11" fill="#fff" ${K}/><circle cx="210" cy="16" r="12" fill="#fff" ${K}/>`;
-  if (id === 'hat_crown') return `<path d="M100 76 L104 24 L127 50 L150 12 L173 50 L196 24 L200 76Z" fill="#f5c400" ${K}/><circle cx="150" cy="58" r="8" fill="#e03a3a" ${K}/><circle cx="122" cy="62" r="5" fill="#3a8de0"/><circle cx="178" cy="62" r="5" fill="#3a8de0"/><path d="M110 40 l6 -4" stroke="#fff" stroke-width="3"/>`;
-  return '';
-}
-
-function ozGlasses(id) {
-  if (id === 'gl_round') return `<circle cx="124" cy="112" r="18" fill="rgba(200,230,255,.25)" stroke="#5a3b1e" stroke-width="4"/><circle cx="176" cy="112" r="18" fill="rgba(200,230,255,.25)" stroke="#5a3b1e" stroke-width="4"/><path d="M142 110 Q150 104 158 110" fill="none" stroke="#5a3b1e" stroke-width="4"/>`;
-  if (id === 'gl_sun') return `<path d="M102 100 H146 V114 Q146 128 124 128 Q102 128 102 114Z M154 100 H198 V114 Q198 128 176 128 Q154 128 154 114Z" fill="#1d1d1d" ${K}/><path d="M146 104 H154" stroke="#1d1d1d" stroke-width="4"/><path d="M110 106 l8 0" stroke="#fff" stroke-width="3" opacity=".6"/>`;
-  if (id === 'gl_star') {
-    const star = (cx, cy) => { let p = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 11 : 24; p += `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)} `; } return `<polygon points="${p}" fill="rgba(255,120,190,.55)" stroke="#e0218a" stroke-width="3" stroke-linejoin="round"/>`; };
-    return star(124, 114) + star(176, 114) + `<path d="M144 112 H156" stroke="#e0218a" stroke-width="3"/>`;
-  }
-  return '';
-}
-
-function ozInner(w, noBg) {
-  const cid = 'ozc' + (++ozUid);
-  let mane = '';
-  for (let i = 0; i < 34; i++) {
-    const a = -Math.PI / 2 + i * Math.PI / 17, r = i % 2 ? 66 : (86 + (i % 4 === 0 ? 10 : 0));
-    mane += `${(150 + r * Math.cos(a) * 1.08).toFixed(1)},${(118 + r * Math.sin(a)).toFixed(1)} `;
-  }
-  const arm = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#2b2b2b" stroke-width="25" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${YEL}" stroke-width="19" stroke-linecap="round"/>`;
-  return `${noBg ? '' : ozBg(w.bg)}
-  <ellipse cx="150" cy="402" rx="74" ry="9" fill="rgba(0,0,0,.12)"/>
-  ${arm(98, 238, 86, 296)}${arm(202, 238, 214, 296)}
-  <rect x="121" y="330" width="22" height="50" fill="${YEL}" ${K}/><rect x="157" y="330" width="22" height="50" fill="${YEL}" ${K}/>
-  <rect x="119" y="366" width="26" height="18" fill="#fff" ${K}/><rect x="155" y="366" width="26" height="18" fill="#fff" ${K}/>
-  ${ozShoes(w.sh)}${ozBottom(w.bt)}
-  <rect x="139" y="186" width="22" height="18" fill="${YEL}" ${K}/>
-  ${ozTop(w.top, cid)}
-  <circle cx="84" cy="300" r="13" fill="${YEL}" ${K}/>
-  ${ozHand(w.hd)}
-  <circle cx="216" cy="300" r="13" fill="${YEL}" ${K}/>
-  <polygon points="${mane}" fill="${YEL}" ${K}/>
-  <path d="M110 92 Q122 84 136 92 M164 92 Q178 84 190 92" fill="none" ${K}/>
-  <circle cx="124" cy="112" r="12" fill="#fff" ${K}/><circle cx="176" cy="112" r="12" fill="#fff" ${K}/>
-  <circle cx="125" cy="113" r="6.5" fill="#2b2b2b"/><circle cx="175" cy="113" r="6.5" fill="#2b2b2b"/>
-  <path d="M146 128 Q150 133 154 128" fill="none" ${K}/>
-  <circle cx="101" cy="140" r="13" fill="#f2685a"/><circle cx="199" cy="140" r="13" fill="#f2685a"/>
-  <path d="M124 142 Q150 184 176 142 Z" fill="#c9302c" ${K}/><path d="M136 162 Q150 152 164 162 Q150 176 136 162Z" fill="#f4867c"/>
-  ${ozGlasses(w.gl)}${ozHat(w.hat)}`;
-}
-const CROP = { full: '0 -14 300 434', hat: '56 -14 200 120', gl: '92 84 116 60', top: '70 186 160 112', bt: '90 280 120 70', sh: '96 362 108 44', hd: '176 196 110 136', bg: '0 0 300 420' };
-const ozSvg = (w, crop, cls, noBg) => `<svg viewBox="${CROP[crop || 'full']}" class="${cls || ''}" role="img" aria-label="大づっち">${ozInner(w, noBg)}</svg>`;
-const thumbWear = it => Object.assign({}, DEF_WEAR, { hd: null, [it.slot]: it.id });
-const stars = r => '★'.repeat(r || 1);
-
 
 /* ---- 間違えやすい大文字（レベル1の選択肢） ---- */
 const CONFUSE = {
@@ -564,17 +418,20 @@ function result() {
   if (save.best[n] == null || score > save.best[n]) save.best[n] = score;
   const before = save.coins;
   save.coins += ok; store();
+  const fed = feedPet(ok);
   app.innerHTML = `<div class="card">
     <p class="score"><span>レベル${n}　けっか</span><br><b>${score}</b><span> / 100点</span></p>
     <p style="text-align:center;margin:4px 0 0;font-weight:700">${NUM_Q}問中 ${ok}問 正解　${score === 100 ? '🎉 パーフェクト！' : score >= 80 ? 'よくできました！' : 'まちがえた文字をもう一度ふくしゅうしよう'}</p>
     <div class="grid">${S.res.map((r, i) => `<div class="it ${r.good ? 'o' : 'x'}"><span class="q en">${label(r)}${!r.good ? `<span class="yours">きみ：${esc(r.given)}</span>` : ''}</span><span class="m">${r.good ? '✓' : '✗'}</span></div>`).join('')}</div>
     ${n === 5 ? `<p class="when">${new Date().toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' })}</p>
     <div class="submit"><img src="${SUBMIT_IMG}" alt="タブレットを持つ子ども"><p><span>画面をキャプチャして、</span><span>ロイロノートで</span><span>先生に提出しましょう</span></p></div>` : ''}
-    <div class="charge" id="ch">${ozSvg(save.wear, 'full', 'ozch')}<span class="coin">C</span><span>コインチャージ</span><span class="n en" id="plus">+0</span><span style="font-size:16px">（ぜんぶで <span id="tot" class="en">${before}</span> まい）</span></div>
+    ${fed.html}
+    <div class="charge" id="ch"><span class="coin">C</span><span>コインチャージ</span><span class="n en" id="plus">+0</span><span style="font-size:16px">（ぜんぶで <span id="tot" class="en">${before}</span> まい）</span></div>
     <div class="acts"><button class="btn" id="again">もう一度 レベル${n}</button><button class="btn gold" id="toG">🎁 ガチャへ</button><button class="btn sub" id="home">メニューへ</button></div></div>`;
   $('#again').onclick = () => start(n);
   $('#home').onclick = menu;
   $('#toG').onclick = gacha;
+  if (fed.grew) setTimeout(() => { sFan(); say(fed.grew === 1 ? `It's a ${fed.id}!` : fed.id, 1); }, 600 + ok * 170);
   if (score >= 80) sFan();
   let k = 0;
   const ch = $('#ch');
@@ -589,83 +446,130 @@ function result() {
   setTimeout(tick, score >= 80 ? 700 : 300);
 }
 
-/* ---- 大づっちカード（メニュー） ---- */
+/* ===== 英単語ペット ===== */
+const GACHA_COST = 10;
+const GROW = [10, 40, 100];   // うまれる・こども・おとな になる えさの数
+const STAGE = ['たまご', 'あかちゃん', 'こども', 'おとな'];
+const PETS = [
+  { id: 'cat', face: '🐱', body: '🐈', col: '#f4a261' }, { id: 'dog', face: '🐶', body: '🐕', col: '#c49a6c' },
+  { id: 'rabbit', face: '🐰', body: '🐇', col: '#f7c6d9' }, { id: 'mouse', face: '🐭', body: '🐁', col: '#b8b8c8' },
+  { id: 'pig', face: '🐷', body: '🐖', col: '#f7a1b5' }, { id: 'cow', face: '🐮', body: '🐄', col: '#e9e4da' },
+  { id: 'horse', face: '🐴', body: '🐎', col: '#b0714a' }, { id: 'monkey', face: '🐵', body: '🐒', col: '#d9a066' },
+  { id: 'chicken', face: '🐣', kid: '🐥', body: '🐓', col: '#ffe066' }, { id: 'tiger', face: '🐯', body: '🐅', col: '#ffa94d', r: 2 },
+  { id: 'whale', face: '🐳', body: '🐋', col: '#74c0fc', r: 2 }, { id: 'dragon', face: '🐲', body: '🐉', col: '#69db7c', r: 3 }
+];
+const PET = Object.fromEntries(PETS.map(p => [p.id, p]));
+if (!save.pets || typeof save.pets !== 'object') save.pets = {};   // { cat: えさの数 }
+const stageOf = f => f >= GROW[2] ? 3 : f >= GROW[1] ? 2 : f >= GROW[0] ? 1 : 0;
+const stars = r => '★'.repeat(r || 1);
+
+function petView(id, size) {
+  const p = PET[id], f = save.pets[id] || 0, st = stageOf(f);
+  if (st === 0) return `<div class="egg ${size || ''} ${f >= GROW[0] - 2 ? 'wob' : ''}" style="--c:${p.col}"></div>`;
+  const e = st === 3 ? p.body : st === 2 ? (p.kid || p.face) : p.face;
+  return `<div class="pet s${st} ${size || ''}">${e}${st === 3 ? '<i>✨</i>' : ''}</div>`;
+}
+const petName = id => stageOf(save.pets[id] || 0) ? id : '？？？';
+function nextText(id) {
+  const f = save.pets[id] || 0, st = stageOf(f);
+  if (st === 3) return 'おとなになったよ！';
+  return `${st === 0 ? 'うまれる' : STAGE[st + 1] + 'になる'}まで あと <b class="en">${GROW[st] - f}</b> こ`;
+}
+function barPct(id) {
+  const f = save.pets[id] || 0, st = stageOf(f);
+  if (st === 3) return 100;
+  const lo = st ? GROW[st - 1] : 0;
+  return Math.round((f - lo) / (GROW[st] - lo) * 100);
+}
+
 function ozCard() {
-  const n = save.owned.length, all = ITEMS.length;
-  return `<div class="ozcard">${ozSvg(save.wear, 'full', 'ozmini')}
-    <div><h2 class="ozt">大づっちを きせかえよう</h2><p class="ozp">コイン${GACHA_COST}まいで ガチャを1回ひけるよ。あつめた服 <b class="en">${n} / ${all}</b></p>
-    <div class="ozb"><button class="btn gold" id="toGacha">🎁 ガチャ</button><button class="btn sub" id="toCloset">👕 きせかえ</button></div></div></div>`;
+  const a = save.activePet && PET[save.activePet] ? save.activePet : null, n = Object.keys(save.pets).length;
+  return `<div class="ozcard"><div class="pbox">${a ? petView(a, 'mid') : '<div class="egg mid" style="--c:#ddd"></div>'}</div>
+    <div><h2 class="ozt">英単語ペット ${a && stageOf(save.pets[a]) ? `<span class="en">${a}</span>` : ''}</h2>
+    <p class="ozp">${a ? `${STAGE[stageOf(save.pets[a])]}・${nextText(a)}<br>正解した数だけ えさをあげられるよ。` : `コイン${GACHA_COST}まいで ガチャをひくと たまごが出るよ。`}　なかま <b class="en">${n} / ${PETS.length}</b></p>
+    <div class="ozb"><button class="btn gold" id="toGacha">🎁 ガチャ</button><button class="btn sub" id="toRoom">🏠 ペットのへや</button></div></div></div>`;
 }
 function bindOzCard() {
   $('#toGacha').onclick = () => { actx(); gacha(); };
-  $('#toCloset').onclick = () => { actx(); closet('hat'); };
+  $('#toRoom').onclick = () => { actx(); room(); };
 }
 
-/* ---- きせかえ ---- */
-function closet(slot) {
+function room() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
-  const list = ITEMS.filter(i => i.slot === slot);
-  app.innerHTML = `<div class="top"><button class="quit" id="back">◀ メニュー</button><span class="qn" style="flex:1;text-align:center">きせかえ</span><button class="quit" id="g2">🎁 ガチャ</button></div>
-  <div class="closet"><div class="bigoz">${ozSvg(save.wear)}</div>
-  <div><div class="tabs">${SLOTS.map(([s, l]) => `<button data-s="${s}" class="${s === slot ? 'on' : ''}">${l}</button>`).join('')}</div>
-  <div class="tiles">${OPTIONAL.includes(slot) ? `<button class="tile ${!save.wear[slot] ? 'on' : ''}" data-id=""><div class="none">なし</div><span>はずす</span></button>` : ''}
-  ${list.map(it => {
-    const own = save.owned.includes(it.id);
-    return own ? `<button class="tile ${save.wear[slot] === it.id ? 'on' : ''}" data-id="${it.id}">${ozSvg(thumbWear(it), slot, '', slot !== 'bg')}<span>${it.name}</span><span class="rare">${stars(it.r)}</span></button>`
-      : `<button class="tile lock" disabled><div class="none">？</div><span>？？？</span><span class="rare">${stars(it.r)}</span></button>`;
-  }).join('')}</div></div></div>`;
+  const ids = PETS.map(p => p.id).filter(id => id in save.pets), a = save.activePet;
+  app.innerHTML = `<div class="top"><button class="quit" id="back">◀ メニュー</button><span class="qn" style="flex:1;text-align:center">ペットのへや</span><button class="quit" id="g2">🎁 ガチャ</button></div>
+  ${a ? `<div class="card proom"><div class="pstage">${petView(a, 'big')}</div>
+    <div><p class="pname en">${petName(a)}</p><p class="ozp">${STAGE[stageOf(save.pets[a])]}</p>
+    <div class="pbar"><i style="width:${barPct(a)}%"></i></div><p class="ozp">${nextText(a)}</p>
+    ${stageOf(save.pets[a]) ? '<button class="say" id="hear">🔊 英語をきく</button>' : '<p class="ozp">問題に正解して えさをあげると、たまごから うまれるよ。</p>'}</div></div>`
+    : `<div class="card"><p class="ozp" style="text-align:center">まだペットがいないよ。ガチャで たまごを手に入れよう！</p></div>`}
+  <h3 class="h3">なかま <span class="en">${ids.length} / ${PETS.length}</span>　<small>タップすると その子に えさをあげるよ</small></h3>
+  <div class="pgrid">${PETS.map(p => p.id in save.pets
+    ? `<button class="pc ${p.id === a ? 'on' : ''}" data-id="${p.id}">${petView(p.id, 'sm')}<span class="en">${petName(p.id)}</span><span class="rare">${stars(p.r)}</span></button>`
+    : `<div class="pc lock"><div class="qq">？</div><span>？？？</span><span class="rare">${stars(p.r)}</span></div>`).join('')}</div>`;
   $('#back').onclick = menu;
   $('#g2').onclick = gacha;
-  app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => closet(b.dataset.s));
-  app.querySelectorAll('.tile:not(.lock)').forEach(b => b.onclick = () => {
-    save.wear[slot] = b.dataset.id || null; store(); tone(880, 0, .08, 'triangle', .15); closet(slot);
+  if ($('#hear')) $('#hear').onclick = () => say(a, 1);
+  app.querySelectorAll('button.pc').forEach(b => b.onclick = () => {
+    save.activePet = b.dataset.id; store();
+    if (stageOf(save.pets[b.dataset.id])) say(b.dataset.id, 1); else tone(880, 0, .08, 'triangle', .15);
+    room();
   });
 }
 
-/* ---- ガチャ ---- */
 function machine() {
   const caps = [['#e03a3a', 70, 70], ['#3a8de0', 110, 60], ['#f5c400', 150, 74], ['#2a9d8f', 92, 100], ['#f48fb1', 132, 104], ['#9b5de5', 60, 108], ['#ff8c42', 162, 108]];
   return `<svg viewBox="0 0 220 260" class="mach" id="mach"><circle cx="110" cy="86" r="76" fill="rgba(200,235,255,.7)" stroke="#2b2b2b" stroke-width="4"/>
     ${caps.map(([c, x, y]) => `<g><circle cx="${x}" cy="${y}" r="17" fill="#fff" stroke="#2b2b2b" stroke-width="2.5"/><path d="M${x - 17} ${y} A17 17 0 0 1 ${x + 17} ${y}Z" fill="${c}" stroke="#2b2b2b" stroke-width="2.5"/></g>`).join('')}
     <path d="M40 150 H180 L192 250 H28Z" fill="#e03a3a" stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round"/>
-    <circle cx="110" cy="190" r="22" fill="#fff" stroke="#2b2b2b" stroke-width="4"/><rect x="104" y="172" width="12" height="36" rx="4" fill="#f5c400" stroke="#2b2b2b" stroke-width="3" id="knob"/>
+    <circle cx="110" cy="190" r="22" fill="#fff" stroke="#2b2b2b" stroke-width="4"/><rect x="104" y="172" width="12" height="36" rx="4" fill="#f5c400" stroke="#2b2b2b" stroke-width="3"/>
     <rect x="140" y="214" width="34" height="26" rx="6" fill="#7a1d1d" stroke="#2b2b2b" stroke-width="3"/><text x="110" y="148" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="18" fill="#2b2b2b">ABC</text></svg>`;
 }
 function gacha() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
-  const left = ITEMS.filter(i => !save.owned.includes(i.id));
-  app.innerHTML = `<div class="top"><button class="quit" id="back">◀ メニュー</button><span class="qn" style="flex:1;text-align:center">大づっち ガチャ</span><button class="quit" id="c2">👕 きせかえ</button></div>
+  const left = PETS.filter(p => !(p.id in save.pets));
+  app.innerHTML = `<div class="top"><button class="quit" id="back">◀ メニュー</button><span class="qn" style="flex:1;text-align:center">ペット ガチャ</span><button class="quit" id="r2">🏠 ペットのへや</button></div>
   <div class="card gacha"><div id="stage">${machine()}</div>
-  <p class="gmsg" id="gmsg">${left.length ? `1回 <b class="en">${GACHA_COST}</b> コイン。まだ出ていない服やもちものが出るよ（のこり <b class="en">${left.length}</b> こ）` : '🎉 ぜんぶ あつめたよ！コンプリート！'}</p>
+  <p class="gmsg" id="gmsg">${left.length ? `1回 <b class="en">${GACHA_COST}</b> コイン。まだいない どうぶつの たまごが出るよ（のこり <b class="en">${left.length}</b> しゅるい）` : '🎉 ぜんぶの どうぶつが なかまになったよ！'}</p>
   <div class="acts" id="gacts">${left.length ? `<button class="btn gold" id="pull">ガチャをひく（${GACHA_COST}コイン）</button>` : ''}</div></div>`;
   $('#back').onclick = menu;
-  $('#c2').onclick = () => closet('hat');
+  $('#r2').onclick = room;
   if (left.length) $('#pull').onclick = pull;
 }
 function pull() {
-  const left = ITEMS.filter(i => !save.owned.includes(i.id));
+  const left = PETS.filter(p => !(p.id in save.pets));
+  if (!left.length) return;
   if (save.coins < GACHA_COST) {
     sNg(); $('#gmsg').innerHTML = `<span class="warn">コインがたりないよ（いま <b class="en">${save.coins}</b> まい）。<br>問題をといて コインをためよう！</span>`; return;
   }
   const W = { 1: 6, 2: 3, 3: 1 };
-  let t = Math.random() * left.reduce((s, i) => s + W[i.r || 1], 0), got = left[0];
-  for (const i of left) { t -= W[i.r || 1]; if (t <= 0) { got = i; break; } }
-  save.coins -= GACHA_COST; save.owned.push(got.id); store(); showCoins(save.coins);
+  let t = Math.random() * left.reduce((s, p) => s + W[p.r || 1], 0), got = left[0];
+  for (const p of left) { t -= W[p.r || 1]; if (t <= 0) { got = p; break; } }
+  save.coins -= GACHA_COST; save.pets[got.id] = 0; save.activePet = got.id; store(); showCoins(save.coins);
   $('#pull').disabled = true;
   $('#gmsg').textContent = 'ガラガラガラ…';
   $('#mach').classList.add('rattle');
   for (let i = 0; i < 12; i++) tone(260 + Math.random() * 300, i * .09, .05, 'square', .07);
   setTimeout(() => {
-    const prev = Object.assign({}, save.wear, { [got.slot]: got.id });
-    $('#stage').innerHTML = `<div class="got r${got.r || 1}"><div class="gotoz">${ozSvg(prev)}</div>
-      <div><p class="rare big2">${stars(got.r)}</p><p class="gname">${got.name}</p><p class="gsub">${SLOTS.find(s => s[0] === got.slot)[1]} が出たよ！</p></div></div>`;
+    $('#stage').innerHTML = `<div class="got">${petView(got.id, 'big')}<p class="rare big2">${stars(got.r)}</p></div>`;
     sFan(); if ((got.r || 1) >= 2) setTimeout(sCoin, 600);
-    $('#gmsg').textContent = '';
-    $('#gacts').innerHTML = `<button class="btn" id="wear">きてみる</button><button class="btn gold" id="again2">もう1回（${GACHA_COST}コイン）</button><button class="btn sub" id="close">きせかえへ</button>`;
-    $('#wear').onclick = () => { save.wear[got.slot] = got.id; store(); closet(got.slot); };
+    $('#gmsg').innerHTML = `たまごを 手に入れた！<br>問題に正解して えさを <b class="en">${GROW[0]}</b> こ あげると うまれるよ。<br>なにが うまれるかな？`;
+    $('#gacts').innerHTML = `<button class="btn" id="toRoom2">ペットのへやへ</button><button class="btn gold" id="again2">もう1回（${GACHA_COST}コイン）</button><button class="btn sub" id="home2">メニューへ</button>`;
+    $('#toRoom2').onclick = room;
     $('#again2').onclick = () => { gacha(); if ($('#pull')) pull(); };
-    $('#close').onclick = () => closet(got.slot);
+    $('#home2').onclick = menu;
   }, 1300);
+}
+
+/* 結果画面：正解の数だけ えさをあげる */
+function feedPet(ok) {
+  const a = save.activePet && PET[save.activePet] ? save.activePet : null;
+  if (!a) return { html: `<div class="feed"><div class="egg sm" style="--c:#ddd"></div><p>ガチャで たまごを手に入れると、<br>正解した数だけ えさをあげられるよ！</p></div>`, grew: 0 };
+  const before = stageOf(save.pets[a] || 0);
+  save.pets[a] = (save.pets[a] || 0) + ok; store();
+  const after = stageOf(save.pets[a]);
+  const msg = after > before ? (before === 0 ? `🎉 うまれた！ <b class="en">It's a ${a}!</b>` : `🎉 ${STAGE[after]}に そだった！`) : nextText(a);
+  return { html: `<div class="feed ${after > before ? 'grew' : ''}">${petView(a, 'mid')}<div><p>🍎 えさ <b class="en">+${ok}</b>　<span class="en">${petName(a)}</span></p><div class="pbar"><i style="width:${barPct(a)}%"></i></div><p>${msg}</p></div></div>`, grew: after > before ? after : 0, id: a };
 }
 
 menu();
