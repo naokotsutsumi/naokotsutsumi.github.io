@@ -103,9 +103,13 @@ h1 small{font-size:16px;color:#888;margin-left:6px}
 .gacha{background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 0 #e6d8b8;text-align:center}
 .gacha .lockmsg{color:#888;font-weight:bold;font-size:17px}
 .gacha .gbtn{font-size:22px;padding:12px 30px;margin:8px}
-.stickers{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.stickers{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
 .stk{aspect-ratio:1;border-radius:10px;background:#f1f1f1;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;color:#bbb}
-.stk.r1{background:#fbf6ee}.stk.r2{background:#eef1f5;box-shadow:0 0 0 2px #a8adb5 inset}.stk.r3{background:#fff6d1;box-shadow:0 0 0 2px #e0b020 inset}.stk.r4{background:linear-gradient(135deg,#ffffff,#e6ecff,#f3e6ff);box-shadow:0 0 0 2px #9b6bff inset}
+.stk.r1{background:#fbf6ee}.stk.r2{background:#eef1f5;box-shadow:0 0 0 2px #a8adb5 inset}.stk.r3{background:#fff6d1;box-shadow:0 0 0 2px #e0b020 inset}.stk.r5{background:linear-gradient(135deg,#ffffff,#d6f8ff,#f0e0ff,#ffffff);box-shadow:0 0 0 3px #00b8e6 inset,0 0 10px #7fe3ff}
+.stk.canevo{cursor:pointer;animation:evoglow 1.2s infinite}
+@keyframes evoglow{50%{transform:translateY(-3px);filter:brightness(1.08)}}
+.stk .evo{position:absolute;left:2px;top:2px;background:#e8692c;color:#fff;font-size:11px;font-weight:bold;border-radius:6px;padding:0 4px}
+.stk.r4{background:linear-gradient(135deg,#ffffff,#e6ecff,#f3e6ff);box-shadow:0 0 0 2px #9b6bff inset}
 .stk small{position:absolute;right:3px;bottom:1px;font-size:11px;color:#555;font-weight:bold}
 .capsule{font-size:110px;display:inline-block}
 .capsule.shake{animation:cshake .9s}
@@ -136,6 +140,8 @@ h1 small{font-size:16px;color:#888;margin-left:6px}
 <div id="home" class="screen on">
   <header><h1>算数のうトレ<small>6年</small></h1><span class="pill" id="coinPill">🪙 0</span></header>
   <div class="grid" id="stageGrid"></div>
+  <div class="sec" id="revSec" style="display:none">📘 5年の ふくしゅう（パスコードなしで いつでも ちょうせんできるよ）</div>
+  <div class="grid" id="revGrid"></div>
   <div class="sec">🎰 ガチャ</div>
   <div class="gacha" id="gachaBox"></div>
   <div class="sec">🃏 カードずかん</div>
@@ -661,6 +667,256 @@ function makeRound(si){
   return qs;
 }
 
+// 5年のふくしゅう
+const GENS5=(function(){
+// ===== 問題づくり =====
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fmt(x){return String(parseFloat(Number(x).toFixed(6)));}
+function hl(s){s=String(s);if(s.indexOf('.')<0)return s+'<span class="dot ghost">.</span>';return s.replace('.','<span class="dot">.</span>');}
+function makeChoices(correct,cands,fallback){
+  const out=[];
+  for(const c of shuffle(cands)){const s=String(c);if(!/\.\d{5,}/.test(s)&&s!==correct&&!out.includes(s)&&s!=='NaN'&&s!=='0'&&s.indexOf('-')<0)out.push(s);if(out.length===3)break;}
+  let guard=0;
+  while(out.length<3&&guard<200){guard++;const s=String(fallback());if(!/\.\d{5,}/.test(s)&&s!==correct&&!out.includes(s)&&s.indexOf('-')<0&&s!=='0')out.push(s);}
+  return shuffle([correct,...out]);
+}
+function shiftBox(from,to,dir,k,sign,n){
+  return `<div class="shift"><div class="num">${hl(from)}</div>`+
+    `<div class="hop">${sign} ${n}<br><b>小数点が${dir}へ ${k}けた ぴょん！</b></div>`+
+    `<div class="num">${hl(to)}</div></div>`;
+}
+
+// ステージ1：小数点の移動
+function genStage1(){
+  if(Math.random()<0.6){
+    const mul=Math.random()<0.6;
+    let a;do{a=rnd(12,999);}while(a%10===0);
+    const d=mul?rnd(1,2):1;
+    const v=a/Math.pow(10,d);
+    const k=mul?rnd(1,3):rnd(1,2);
+    const n=Math.pow(10,k);
+    const ans=mul?v*n:v/n;
+    const A=fmt(ans);
+    return {q:`${fmt(v)} ${mul?'×':'÷'} ${n} = ?`,ans:A,
+      choices:makeChoices(A,[-2,-1,1,2].map(j=>fmt(ans*Math.pow(10,j))),()=>fmt(ans*Math.pow(10,rnd(-3,3)))),
+      exp:shiftBox(fmt(v),A,mul?'右':'左',k,mul?'×':'÷',n)+
+        `<p class="tip">×10・×100・×1000 → 小数点は<b>右</b>へ 1・2・3けた<br>÷10・÷100 → 小数点は<b>左</b>へ 1・2けた</p>`};
+  }else{
+    let n;do{n=Math.random()<0.4?rnd(11,29):rnd(2,9);}while(n%10===0);
+    const p=n>9?1:rnd(0,1);
+    const m=rnd(2,9);
+    const a=n/Math.pow(10,p),b=m/10;
+    const places=p+1;
+    const prod=n*m/Math.pow(10,places);
+    const A=fmt(prod);
+    let raw=String(n*m);while(raw.length<=places)raw='0'+raw;
+    const rawStr=raw.slice(0,raw.length-places)+'.'+raw.slice(raw.length-places);
+    return {q:`${fmt(a)} × ${fmt(b)} = ?`,ans:A,
+      choices:makeChoices(A,[fmt(prod*10),fmt(prod/10),fmt(prod*100),fmt(prod/100)],()=>fmt(prod*Math.pow(10,rnd(-3,3)))),
+      exp:`<div class="steps"><div>① 小数点をとって計算：<b>${n} × ${m} = ${n*m}</b></div>`+
+        `<div>② 小数点の下のけた数をたす：<b>${p} ＋ 1 ＝ ${places}けた</b></div>`+
+        `<div>③ 右から${places}けたのところに小数点：<span class="num small">${hl(rawStr)}</span>${rawStr!==A?` → <b>${A}</b>`:''}</div></div>`};
+  }
+}
+
+// ステージ2：倍数の見分け
+function genEvenOdd(){
+  const t=Math.random();
+  const tip=`<p class="tip"><b>偶数</b> ＝ 2でわりきれる整数（一の位が 0・2・4・6・8）<br><b>奇数</b> ＝ 2でわりきれない整数（一の位が 1・3・5・7・9）<br>0 は 偶数</p>`;
+  if(t<0.6){
+    const even=Math.random()<0.5;
+    const ok=x=>(x%2===0)===even;
+    let c;do{c=rnd(10,999);}while(!ok(c));
+    const ds=[];while(ds.length<3){const x=rnd(10,999);if(!ok(x)&&!ds.includes(x))ds.push(x);}
+    const all=shuffle([c,...ds]);
+    return {q:`${even?'偶数':'奇数'}は どれ？`,ans:String(c),choices:all.map(String),
+      exp:tip+`<div class="list">${all.map(x=>`<div class="row ${x===c?'ok':''}"><span class="n">${x}</span><span>一の位は <b>${x%10}</b> → ${x%2?'奇数':'偶数'}</span><span class="mark">${x===c?'○':'×'}</span></div>`).join('')}</div>`};
+  }
+  if(t<0.8){
+    const [a,b,r]=pick([['偶数','偶数','偶数'],['奇数','奇数','偶数'],['偶数','奇数','奇数']]);
+    const ex=a==='偶数'&&b==='偶数'?'2 ＋ 4 ＝ 6':a==='奇数'&&b==='奇数'?'3 ＋ 5 ＝ 8':'2 ＋ 3 ＝ 5';
+    const A=`いつも ${r}`;
+    return {q:`${a} ＋ ${b} の答えは？`,ans:A,choices:['いつも 偶数','いつも 奇数','偶数のときも 奇数のときもある','0 になる'],
+      exp:tip+`<p>小さい数でためしてみよう：${ex}</p><p>→ <b>${A}</b></p>`};
+  }
+  const n=rnd(2,40)*2+1;const A=String(n);
+  return {q:`2でわると 1 あまる数は どれ？`,ans:A,choices:makeChoices(A,[n+1,n-1,n+3,n*2,n+5].map(String)).length?shuffle([A,...shuffle([n+1,n-1,n*2-0,(n+1)*2].filter(x=>x%2===0).map(String)).slice(0,3)]):[],
+    exp:tip+`<p>2でわると 1あまる ＝ <b>奇数</b></p><p>${n} は 一の位が ${n%10} → 奇数 → <b>${A}</b></p>`};
+}
+function genStage2(){
+  if(Math.random()<0.35)return genEvenOdd();
+  const k=pick([3,3,3,2,5,9]);
+  const isM=x=>x%k===0;
+  let c;do{c=rnd(100,999);}while(!isM(c));
+  const ds=[];
+  while(ds.length<3){const x=rnd(100,999);if(!isM(x)&&!ds.includes(x))ds.push(x);}
+  const all=shuffle([c,...ds]);
+  let rows='';
+  for(const x of all){
+    const ok=isM(x);const s=String(x);
+    let detail;
+    if(k===3||k===9){const sum=s.split('').reduce((t,d)=>t+Number(d),0);detail=`${s.split('').join('＋')} ＝ <b>${sum}</b>`;}
+    else detail=`一の位は <b>${s[2]}</b>`;
+    rows+=`<div class="row ${ok?'ok':''}"><span class="n">${s}</span><span>${detail}</span><span class="mark">${ok?'○':'×'}</span></div>`;
+  }
+  const rule={3:'各位の数をたして、<b>3でわりきれれば</b> 3の倍数',9:'各位の数をたして、<b>9でわりきれれば</b> 9の倍数',2:'一の位が <b>0・2・4・6・8</b> なら 2の倍数',5:'一の位が <b>0か5</b> なら 5の倍数'}[k];
+  return {q:`${k}の倍数はどれ？`,ans:String(c),choices:all.map(String),
+    exp:`<p class="tip">${rule}</p><div class="list">${rows}</div>`};
+}
+
+// ステージ3：倍数と約数
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function divisors(n){const r=[];for(let i=1;i<=n;i++)if(n%i===0)r.push(i);return r;}
+function rectSvg5(a,b,cell,grid,label){
+  // a=たて b=横 (cm), cell=正方形の1辺 (grid=true で分割線)
+  const sc=Math.min(220/b,130/a),W=b*sc,H=a*sc;
+  let s=`<svg viewBox="0 0 ${W+100} ${H+50}" width="${W+100}" style="display:block;margin:6px auto;max-width:100%"><rect x="60" y="10" width="${W}" height="${H}" fill="#ffe0c2" stroke="#555" stroke-width="3"/>`;
+  if(grid){for(let x=cell;x<b;x+=cell)s+=`<line x1="${60+x*sc}" y1="10" x2="${60+x*sc}" y2="${10+H}" stroke="#e8692c" stroke-dasharray="4 3"/>`;for(let y=cell;y<a;y+=cell)s+=`<line x1="60" y1="${10+y*sc}" x2="${60+W}" y2="${10+y*sc}" stroke="#e8692c" stroke-dasharray="4 3"/>`;}
+  s+=`<text x="${60+W/2}" y="${H+36}" text-anchor="middle" font-size="16" font-weight="bold">横 ${b}cm</text><text x="52" y="${10+H/2+5}" text-anchor="end" font-size="16" font-weight="bold">${a}cm</text>`;
+  if(label)s+=`<text x="${60+W/2}" y="${10+H/2+5}" text-anchor="middle" font-size="15">${label}</text>`;
+  return s+`</svg>`;
+}
+const PAIRS_L=[[2,3],[3,4],[2,5],[3,5],[4,5],[4,6],[6,8],[6,9],[8,12],[4,10],[3,8],[5,6],[9,12],[10,15],[2,7],[4,7],[6,10],[3,6],[4,8],[2,9]];
+const PAIRS_G=[[12,18],[8,12],[16,24],[15,20],[18,24],[12,30],[14,21],[20,30],[24,36],[9,12],[10,25],[16,20],[6,15],[18,27],[12,16],[10,15],[6,9],[8,20]];
+function genStage3(){
+  const t=Math.random();
+  if(t<0.1){ // 倍数
+    const k=rnd(3,9);
+    if(Math.random()<0.5){
+      let c;do{c=k*rnd(2,9);}while(c>60);
+      const ds=[];while(ds.length<3){const x=rnd(10,60);if(x%k&&!ds.includes(x))ds.push(x);}
+      return {q:`${k}の倍数はどれ？`,ans:String(c),choices:shuffle([c,...ds].map(String)),
+        exp:`<p class="tip">${k}の倍数 ＝ ${k}に 1、2、3… をかけた数（${k}のだんの答え）</p><p>${k}のだん：${[1,2,3,4,5,6,7,8,9].map(i=>k*i).join('、')}</p><p>答え：<b>${c}</b></p>`};
+    }
+    const n=rnd(3,9);const A=String(k*n);
+    return {q:`${k}の倍数を 小さいじゅんに ならべると、${n}番目の数は？`,ans:A,choices:makeChoices(A,[k*(n+1),k*(n-1),k+n,k*n+1].map(String),()=>String(k*rnd(2,9))),
+      exp:`<p>${[...Array(n)].map((_,i)=>k*(i+1)).join('、')} → ${n}番目は <b>${A}</b>（${k} × ${n}）</p>`};
+  }
+  if(t<0.24){ // 約数
+    const n=pick([12,16,18,20,24,28,30,36,40,15,21,27]);const ds=divisors(n);
+    const typ=rnd(1,3);
+    if(typ===1){let x;do{x=rnd(2,n-1);}while(n%x===0);
+      const c=shuffle(ds.filter(d=>d<n)).slice(0,3);
+      return {q:`${n}の約数で ないのは どれ？`,ans:String(x),choices:shuffle([x,...c].map(String)),
+        exp:`<p class="tip">${n}の約数 ＝ ${n}を わりきることができる数</p><p>${n}の約数：${ds.join('、')}</p><p>${x} では わりきれない → <b>${x}</b></p>`};}
+    if(typ===2){const A=ds.length+'こ';
+      return {q:`${n}の約数は 全部で 何こ？`,ans:A,choices:makeChoices(A,[ds.length-1,ds.length+1,ds.length-2,ds.length+2].filter(v=>v>0).map(v=>v+'こ')),
+        exp:`<p class="tip">かけて ${n} になる組を さがすと 見つけやすい</p><p>${ds.filter(d=>d*d<=n).map(d=>`${d}×${n/d}`).join('、')}</p><p>${ds.join('、')} → <b>${A}</b></p>`};}
+    const big=ds[ds.length-2];const A=String(big);
+    return {q:`${n}の約数のうち、${n}の つぎに 大きい数は？`,ans:A,choices:makeChoices(A,[n/3,n-1,n/2+1,n*2,ds[ds.length-3]].filter(v=>Number.isInteger(v)&&v!==big).map(String)),
+      exp:`<p>${n}の約数：${ds.join('、')}</p><p>${n} ÷ 2 ＝ ${n/2} → <b>${A}</b></p>`};
+  }
+  if(t<0.34){ // 公倍数
+    const [a,b]=pick(PAIRS_L);const l=a*b/gcd(a,b);const c=l*pick([1,2]);
+    const ds=[];let guard=0;while(ds.length<3&&guard<200){guard++;const x=(Math.random()<.5?a:b)*rnd(2,9);if(x%l&&!ds.includes(x)&&x!==c)ds.push(x);}
+    while(ds.length<3){const x=c+rnd(1,9);if(x%l&&!ds.includes(x))ds.push(x);}
+    return {q:`${a}と${b}の 公倍数は どれ？`,ans:String(c),choices:shuffle([c,...ds].map(String)),
+      exp:`<p class="tip">公倍数 ＝ ${a}の倍数でもあり、${b}の倍数でもある数</p><p>${a}と${b}の公倍数：${l}、${l*2}、${l*3}…（最小公倍数 ${l} の倍数）</p><p>答え：<b>${c}</b></p>`};
+  }
+  if(t<0.44){ // 公約数
+    const [a,b]=pick(PAIRS_G);const da=divisors(a),db=divisors(b);const com=da.filter(d=>db.includes(d)&&d>1);
+    const c=pick(com);const only=[...new Set([...da,...db])].filter(d=>!com.includes(d)&&d>1&&d<Math.max(a,b));
+    const choices=makeChoices(String(c),only.map(String),()=>String(rnd(2,9)));
+    if(choices.some(x=>x!==String(c)&&com.includes(Number(x))))return genStage3();
+    return {q:`${a}と${b}の 公約数は どれ？`,ans:String(c),choices,
+      exp:`<p class="tip">公約数 ＝ ${a}も ${b}も わりきれる数</p><p>${a}の約数：${da.join('、')}<br>${b}の約数：${db.join('、')}</p><p>公約数：${[1,...com].join('、')} → <b>${c}</b></p>`};
+  }
+  if(t<0.56){ // 最小公倍数
+    const [a,b]=pick(PAIRS_L);const l=a*b/gcd(a,b);const mn=Math.min(a,b);const A=String(l);
+    const row=(x)=>{let s='';for(let i=x;i<=l;i+=x)s+=`<span class="${i===l?'hit':''}">${i}</span>`;return `<div class="mrow"><b>${x}の倍数</b>${s}…</div>`;};
+    return {q:`${a}と${b}の 最小公倍数は？`,ans:A,choices:makeChoices(A,[a*b,l*2,l+mn,a+b,l-mn,l*3].map(String),()=>String(l+rnd(1,12))),
+      exp:`<p class="tip">大きいほうの数の倍数を 順に見て、小さいほうでも わりきれる 最初の数</p>${row(a)}${row(b)}<p>→ <b>${l}</b></p>`};
+  }
+  if(t<0.68){ // 最大公約数
+    const [a,b]=pick(PAIRS_G);const gg=gcd(a,b);const A=String(gg);const da=divisors(a),db=divisors(b);
+    const cands=[...new Set([...da,...db])].filter(x=>x!==gg&&x!==1&&x!==a&&x!==b);
+    const row=(x,ds)=>`<div class="mrow"><b>${x}の約数</b>${ds.map(d=>`<span class="${d===gg?'hit':(x===a?db:da).includes(d)?'com':''}">${d}</span>`).join('')}</div>`;
+    return {q:`${a}と${b}の 最大公約数は？`,ans:A,choices:makeChoices(A,cands.map(String),()=>String(rnd(2,Math.max(a,b)))),
+      exp:`<p class="tip">小さいほうの数の約数のうち、大きいほうも わりきれる いちばん大きい数</p>${row(a,da)}${row(b,db)}<p>→ <b>${gg}</b></p>`};
+  }
+  // 面積をテーマにした活用問題
+  const k=Math.random();
+  if(k<0.5){
+    let a,b,gg;do{[a,b]=pick(PAIRS_G);gg=gcd(a,b);}while((a/gg)*(b/gg)>20||a>30||b>30);
+    if(k<0.3){const A=gg+'cm';
+      return {q:`たて ${a}cm、横 ${b}cm の紙を、あまりが出ないように 同じ大きさの正方形に切り分けます。いちばん大きい正方形の1辺は？`,ans:A,
+        fig:rectSvg5(a,b,gg,false,''),choices:makeChoices(A,[...divisors(gg).filter(d=>d!==gg&&d>1),a*b/gg/gg,Math.min(a,b),a*b/gcd(a,b)].map(v=>v+'cm'),()=>rnd(2,9)+'cm'),
+        exp:`<p class="tip">正方形の1辺は、${a}も ${b}も わりきれる数（<b>公約数</b>）<br>いちばん大きい → <b>最大公約数</b></p>${rectSvg5(a,b,gg,true,'')}<p>${a}と${b}の最大公約数 ＝ <b>${A}</b></p>`};}
+    const n=(a/gg)*(b/gg);const A=n+'まい';
+    return {q:`たて ${a}cm、横 ${b}cm の紙を、1辺 ${gg}cm の正方形に あまりなく切り分けると、正方形は 何まい できる？`,ans:A,
+      fig:rectSvg5(a,b,gg,false,''),choices:makeChoices(A,[a/gg+b/gg,n+1,n*2,(a/gg)*(b/gg)-1,a*b/gg].filter(v=>v>0).map(v=>v+'まい'),()=>rnd(2,20)+'まい'),
+      exp:`<p class="tip">たてに ${a} ÷ ${gg} ＝ ${a/gg}まい、横に ${b} ÷ ${gg} ＝ ${b/gg}まい ならぶ</p>${rectSvg5(a,b,gg,true,'')}<p>${a/gg} × ${b/gg} ＝ <b>${A}</b></p>`};
+  }
+  let a,b,l;do{[a,b]=pick(PAIRS_L);l=a*b/gcd(a,b);}while(a===b||(l/a)*(l/b)>30||l>40);
+  if(k<0.8){const A=l+'cm';
+    return {q:`たて ${a}cm、横 ${b}cm の長方形のカードを 同じ向きに すきまなく ならべて、いちばん小さい正方形を作ります。正方形の1辺は？`,ans:A,
+      fig:rectSvg5(a,b,0,false,'カード'),choices:makeChoices(A,[a*b,l*2,a+b,Math.max(a,b),l/2].filter(v=>Number.isInteger(v)&&v!==l).map(v=>v+'cm'),()=>(l+rnd(1,9))+'cm'),
+      exp:`<p class="tip">正方形の1辺は、${a}の倍数でもあり ${b}の倍数でもある長さ（<b>公倍数</b>）<br>いちばん小さい → <b>最小公倍数</b></p><p>${a}と${b}の最小公倍数 ＝ <b>${A}</b></p>`};}
+  const n=(l/a)*(l/b);const A=n+'まい';
+  return {q:`たて ${a}cm、横 ${b}cm のカードを ならべて、1辺 ${l}cm の正方形を作ります。カードは 何まい いる？`,ans:A,
+    fig:rectSvg5(a,b,0,false,'カード'),choices:makeChoices(A,[l/a+l/b,n+1,n*2,l,(l/a)*(l/b)-1].filter(v=>v>0&&Number.isInteger(v)).map(v=>v+'まい'),()=>rnd(2,30)+'まい'),
+    exp:`<p class="tip">たてに ${l} ÷ ${a} ＝ ${l/a}まい、横に ${l} ÷ ${b} ＝ ${l/b}まい ならぶ</p><p>${l/a} × ${l/b} ＝ <b>${A}</b></p>`};
+}
+
+// ステージ4：単位の換算
+function genStage4(){
+  const U=[['m','cm',100],['cm','m',0.01],['km','m',1000],['m','km',0.001],['kg','g',1000],['g','kg',0.001],['L','mL',1000],['mL','L',0.001],['L','dL',10],['dL','L',0.1],['cm','mm',10],['mm','cm',0.1]];
+  const [f,t,fac]=pick(U);
+  let v;
+  if(fac>1){const r=Math.random();v=r<0.45?rnd(11,99)/10:r<0.75?rnd(2,9)/10:rnd(2,9);if(v%1!==0&&Math.round(v*10)%10===0)v=Math.round(v);}
+  else{const F=Math.round(1/fac);const r=Math.random();let iv;do{iv=r<0.45?rnd(11,99):r<0.75?rnd(2,9):rnd(2,9)*10;}while(iv%10===0&&r<0.45);v=iv*F/10;}
+  const ans=v*fac;const A=fmt(ans)+t;
+  const k=Math.round(Math.log10(fac>1?fac:1/fac));
+  const n=Math.pow(10,k);
+  const base=fac>1?`1${f} ＝ ${fac}${t}`:`1${t} ＝ ${Math.round(1/fac)}${f}`;
+  return {q:`${fmt(v)}${f} は 何${t}？`,ans:A,
+    choices:makeChoices(A,[-2,-1,1,2].map(j=>fmt(ans*Math.pow(10,j))+t),()=>fmt(ans*Math.pow(10,rnd(-3,3)))+t),
+    exp:`<p class="tip">きまり：<b>${base}</b></p>`+shiftBox(fmt(v)+'',fmt(ans),fac>1?'右':'左',k,fac>1?'×':'÷',n)+`<p>答え：<b>${A}</b></p>`};
+}
+
+// ステージ5：割合の基本
+function tape(p,leftLabel,rightLabel){
+  const w=Math.min(p,100);
+  return `<div class="tape"><div class="fill" style="width:${w}%"><span>${leftLabel}</span></div><div class="whole">${rightLabel}</div></div><div class="scale"><span>0%</span><span>50%</span><span>100%</span></div>`;
+}
+function genStage5(){
+  const t=Math.random();
+  if(t<0.4){
+    let base,p;do{base=pick([100,200,300,400,500,600,800,1000,50,80,120,150,250,40,60]);p=pick([10,20,25,30,40,50,60,75,5]);}while((base*p)%100!==0);
+    const ans=base*p/100;const A=String(ans);
+    return {q:`${base} の ${p}% は？`,ans:A,
+      choices:makeChoices(A,[fmt(base*p/10),fmt(base*p/1000),String(base-ans),String(base+ans),String(p)],()=>String(ans+rnd(1,20)*5)),
+      exp:tape(p,`${p}%＝${ans}`,`100%＝${base}`)+`<p class="tip">${p}% は 小数で <b>${fmt(p/100)}</b><br>${base} × ${fmt(p/100)} ＝ <b>${ans}</b></p>`};
+  }else if(t<0.6){
+    const x=rnd(1,99);const A=x+'%';
+    return {q:`${fmt(x/100)} を 百分率で表すと？`,ans:A,
+      choices:makeChoices(A,[fmt(x/10)+'%',fmt(x*10)+'%',fmt(x/100)+'%'],()=>fmt(x*Math.pow(10,rnd(-2,2)))+'%'),
+      exp:`<p class="tip"><b>1 ＝ 100%</b>　小数 × 100 で 百分率</p>`+shiftBox(fmt(x/100),String(x),'右',2,'×',100)+`<p>答え：<b>${A}</b></p>`};
+  }else if(t<0.8){
+    const x=rnd(1,99);const A=fmt(x/100);
+    return {q:`${x}% を 小数で表すと？`,ans:A,
+      choices:makeChoices(A,[fmt(x/10),fmt(x/1000),String(x)],()=>fmt(x*Math.pow(10,rnd(-4,0)))),
+      exp:`<p class="tip"><b>100% ＝ 1</b>　百分率 ÷ 100 で 小数</p>`+shiftBox(String(x),A,'左',2,'÷',100)+`<p>答え：<b>${A}</b></p>`};
+  }else{
+    let whole,p;do{whole=pick([20,40,50,80,200,400,500,60,300]);p=pick([10,20,25,40,50,75,30,60]);}while((whole*p)%100!==0);
+    const part=whole*p/100;const A=p+'%';
+    return {q:`${part} は ${whole} の 何%？`,ans:A,
+      choices:makeChoices(A,[(100-p)+'%',fmt(p/10)+'%',(p*10)+'%',part+'%',String(part*2)+'%'],()=>(rnd(1,19)*5)+'%'),
+      exp:tape(p,`${part}`,`${whole}＝100%`)+`<p class="tip">割合 ＝ くらべる量 ÷ もとにする量<br>${part} ÷ ${whole} ＝ ${fmt(part/whole)} → <b>${A}</b></p>`};
+  }
+}
+const GENS=[genStage1,genStage2,genStage3,genStage4,genStage5];
+function makeRound(si){
+  const qs=[],seen=new Set();let guard=0;
+  while(qs.length<20&&guard<500){guard++;const q=GENS[si]();const key=q.q+'|'+q.ans;if(seen.has(key))continue;seen.add(key);qs.push(q);}
+  return qs;
+}
+
+return GENS;})();
+GENS.push(...GENS5);
+
 
 // ===== 分数の表示 =====
 function vx(s){return s.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:p.replace(/(^|[^A-Za-z])([xy])(?=$|[^A-Za-z]|cm|km|mm|g|L)/g,'$1<span class="var">$2</span>')).join('');}
@@ -675,7 +931,12 @@ const STAGES=[
  {name:'比と図形',chara:'名探偵キツネ',color:'#e8692c',catchy:'その比、その図形、見ぬいてみせる！',good:['名推理！','見事な推理だ！','さえてるね！']},
  {name:'割合と速さ',chara:'パンダ博士',color:'#555555',catchy:'速さ＝道のり÷時間じゃ、あわてずにな',good:['うむ、見事じゃ','よく見つけたのう','さすがじゃ！']},
  {name:'円の面積と角柱の体積',chara:'旅人トラ',color:'#d9822b',catchy:'底面積×高さ、どこまでも行くぞ！',good:['ナイス・トラベル！','どこまでも行けるぞ！','いいぞ、その調子！']},
- {name:'文字の式とデータ',chara:'魔法使いユニコーン',color:'#a259d9',catchy:'xとデータの魔法、かけちゃうよ！',good:['まほう成功！','キラキラ正解！','すてき！']}
+ {name:'文字の式とデータ',chara:'魔法使いユニコーン',color:'#a259d9',catchy:'xとデータの魔法、かけちゃうよ！',good:['まほう成功！','キラキラ正解！','すてき！']},
+ {name:'小数点の移動',chara:'カエルのピョン太',color:'#3fae5a',catchy:'5年の ふくしゅうだ、ぴょーん！',good:['ぴょーん！正解！','いいジャンプ！','その調子！'],review:true},
+ {name:'偶数・奇数と倍数',chara:'名探偵キツネ',color:'#e8692c',catchy:'5年の ふくしゅう、見ぬいてみせる！',good:['名推理！','見事な推理だ！','さえてるね！'],review:true},
+ {name:'倍数と約数',chara:'パンダ博士',color:'#555555',catchy:'5年の ふくしゅうじゃ、ゆっくりな',good:['うむ、見事じゃ','よく見つけたのう','さすがじゃ！'],review:true},
+ {name:'単位の換算',chara:'旅人トラ',color:'#d9822b',catchy:'5年の 道を もう一度 旅するぞ！',good:['ナイス・トラベル！','どこまでも行けるぞ！','いいぞ、その調子！'],review:true},
+ {name:'割合の基本',chara:'魔法使いユニコーン',color:'#a259d9',catchy:'5年の 魔法を 思い出そう！',good:['まほう成功！','キラキラ正解！','すてき！'],review:true}
 ];
 const RANKS=[null,{n:'ブロンズ',c:'r1'},{n:'シルバー',c:'r2'},{n:'ゴールド',c:'r3'},{n:'レインボー',c:'r4'}];
 function rankOf(s){return s>=100?4:s>=90?3:s>=70?2:1;}
@@ -684,6 +945,8 @@ function rankOf(s){return s>=100?4:s>=90?3:s>=70?2:1;}
 const KEY='sansuNoutore6_v1';
 let data={unlocked:[true,false,false,false,false],best:[null,null,null,null,null],coins:0};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.unlocked)data=s;}catch(e){}
+while(data.unlocked.length<STAGES.length){data.unlocked.push(false);data.best.push(null);}
+const MAIN=STAGES.filter(s=>!s.review).length;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}}
 
 // ===== 音 =====
@@ -697,19 +960,20 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.re
 
 function renderHome(){
   $('coinPill').textContent='🪙 '+data.coins;
-  const g=$('stageGrid');g.innerHTML='';
+  const g=$('stageGrid');g.innerHTML='';$('revGrid').innerHTML='';$('revSec').style.display=STAGES.some(s=>s.review)?'block':'none';
   STAGES.forEach((st,i)=>{
-    const d=document.createElement('div');
-    d.className='stage'+(data.unlocked[i]?'':' lock');d.style.setProperty('--c',st.color);
-    d.innerHTML=`<img src="${IMGS[i]}" alt=""><div class="lk">🔒</div><div class="no">ステージ${i+1}</div><div class="nm">${st.name}</div><div class="best">${data.unlocked[i]?(data.best[i]===null?'まだ挑戦していないよ':'最高 '+data.best[i]+'点'):'パスコードで開くよ'}</div>`;
-    d.onclick=()=>data.unlocked[i]?start(i):openCode(i);
-    g.appendChild(d);
+    const d=document.createElement('div');const op=data.unlocked[i]||st.review;
+    d.className='stage'+(op?'':' lock');d.style.setProperty('--c',st.color);
+    d.innerHTML=`<img src="${IMGS[i%5]}" alt=""><div class="lk">🔒</div><div class="no">${st.review?'ふくしゅう'+(i-MAIN+1):'ステージ'+(i+1)}</div><div class="nm">${st.name}</div><div class="best">${op?(data.best[i]===null?'まだ挑戦していないよ':'最高 '+data.best[i]+'点'):'パスコードで開くよ'}</div>`;
+    d.onclick=()=>op?start(i):openCode(i);
+    (st.review?$('revGrid'):g).appendChild(d);
   });
   const c=$('cardGrid');c.innerHTML='';let all=true;
   STAGES.forEach((st,i)=>{
+    if(st.review)return;
     const b=data.best[i];const d=document.createElement('div');
     if(b===null){all=false;d.className='card';d.innerHTML='？<br>まだ<br>もっていない';}
-    else{const r=RANKS[rankOf(b)];d.className='card '+r.c;d.innerHTML=`<img src="${IMGS[i]}" alt=""><b>${r.n}</b>`;}
+    else{const r=RANKS[rankOf(b)];d.className='card '+r.c;d.innerHTML=`<img src="${IMGS[i%5]}" alt=""><b>${r.n}</b>`;}
     c.appendChild(d);
   });
   $('comp').style.display=all?'block':'none';
@@ -738,7 +1002,7 @@ function start(i){
   cur=i;qs=makeRound(i);qi=0;score=0;combo=0;maxCombo=0;gotCoin=0;
   const st=STAGES[i];
   document.querySelectorAll('#play,#result').forEach(e=>e.style.setProperty('--c',st.color));
-  $('pChara').src=IMGS[i];
+  $('pChara').src=IMGS[i%5];
   show('play');say(st.catchy);showQ();
 }
 function showQ(){
@@ -782,13 +1046,14 @@ function finish(){
   const prevRank=prev===null?0:rankOf(prev);
   if(isNew)data.best[cur]=score;
   data.coins+=gotCoin;save();
-  $('rChara').src=IMGS[cur];
+  $('rChara').src=IMGS[cur%5];
   $('rScore').textContent=score+'点';
   $('rMsg').textContent=score===100?'天才あらわる！ 満点だ！':score>=80?'すごい！ もう少しで満点！':score>=50?'いい感じ！ 最高点をねらおう！':'もう一回チャレンジして、点数アップだ！';
   $('rBest').innerHTML=isNew&&prev!==null?`🎊 最高点こうしん！（前は ${prev}点）`:`最高点：${data.best[cur]}点`;
   $('rCoin').textContent=`🪙 コイン ${gotCoin}まい ゲット！（さいだいコンボ ${maxCombo}）`;
   const nr=rankOf(data.best[cur]);
-  if(nr>prevRank){const r=RANKS[nr];$('rCard').innerHTML=`<div class="newcard card ${r.c}">🃏 ${st.chara}の ${r.n}カード ゲット！</div>`;}
+  if(st.review)$('rCard').innerHTML='';
+  else if(nr>prevRank){const r=RANKS[nr];$('rCard').innerHTML=`<div class="newcard card ${r.c}">🃏 ${st.chara}の ${r.n}カード ゲット！</div>`;}
   else $('rCard').innerHTML=nr<4?`<div class="rinfo" style="color:#888">${nr===3?'100点でレインボーカード':nr===2?'90点でゴールドカード':'70点でシルバーカード'}に レベルアップ！</div>`:'';
   $('pBar').style.width='100%';
   if(score>=80)sFan();
@@ -808,6 +1073,9 @@ const TOOLS=[
  ['ものさし','#ffd34d',f=>`<g transform="rotate(-30 32 32)"><rect x="2" y="24" width="60" height="16" rx="2" fill="${f}" stroke="#555" stroke-width="2"/>${[...Array(11)].map((_,i)=>`<line x1="${6+i*5.2}" y1="24" x2="${6+i*5.2}" y2="${i%5===0?33:29}" stroke="#555" stroke-width="1.2"/>`).join('')}</g>`],
  ['そろばん','#c9895b',f=>`<rect x="4" y="12" width="56" height="40" rx="3" fill="${f}" stroke="#555" stroke-width="2"/><rect x="8" y="16" width="48" height="32" fill="#fff8ec"/><line x1="8" y1="26" x2="56" y2="26" stroke="#555" stroke-width="2"/>${[14,24,34,44,54].map(x=>`<line x1="${x-2}" y1="16" x2="${x-2}" y2="48" stroke="#999"/><ellipse cx="${x-2}" cy="21" rx="4" ry="2.6" fill="${f}" stroke="#555"/><ellipse cx="${x-2}" cy="33" rx="4" ry="2.6" fill="${f}" stroke="#555"/><ellipse cx="${x-2}" cy="40" rx="4" ry="2.6" fill="${f}" stroke="#555"/>`).join('')}`],
  ['えんぴつ','#ff6b6b',f=>`<g transform="rotate(-45 32 32)"><rect x="8" y="26" width="38" height="12" fill="${f}" stroke="#555" stroke-width="2"/><polygon points="46,26 58,32 46,38" fill="#f5d6a8" stroke="#555" stroke-width="2"/><polygon points="54,30 58,32 54,34" fill="#333"/><rect x="4" y="26" width="5" height="12" fill="#ffb3c1" stroke="#555" stroke-width="2"/></g>`],
+ ['けしゴム','#6fd3c4',f=>`<g transform="rotate(-20 32 32)"><rect x="10" y="22" width="44" height="22" rx="4" fill="#fff" stroke="#555" stroke-width="2"/><rect x="24" y="20" width="28" height="26" rx="2" fill="${f}" stroke="#555" stroke-width="2"/><text x="38" y="37" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">ERASE</text></g>`],
+ ['電たく','#8fa4b8',f=>`<rect x="12" y="6" width="40" height="52" rx="5" fill="${f}" stroke="#555" stroke-width="2"/><rect x="17" y="11" width="30" height="12" rx="2" fill="#d8f0d0" stroke="#555"/><text x="44" y="21" text-anchor="end" font-size="9" font-family="monospace">123</text>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${17+c*11}" y="${27+r*9}" width="8" height="6" rx="1.5" fill="#fff" stroke="#555" stroke-width=".8"/>`).join('')).join('')}`],
+ ['さいころ','#ff9ec4',f=>`<polygon points="32,6 56,18 32,30 8,18" fill="#fff" stroke="#555" stroke-width="2"/><polygon points="8,18 32,30 32,58 8,46" fill="${f}" stroke="#555" stroke-width="2"/><polygon points="56,18 32,30 32,58 56,46" fill="${f}" stroke="#555" stroke-width="2" opacity=".85"/><circle cx="32" cy="18" r="3.5" fill="#e05555"/><circle cx="15" cy="30" r="2.5" fill="#fff"/><circle cx="25" cy="44" r="2.5" fill="#fff"/><circle cx="39" cy="34" r="2.5" fill="#fff"/><circle cx="44" cy="40" r="2.5" fill="#fff"/><circle cx="49" cy="46" r="2.5" fill="#fff"/>`],
  ['とけい','#c77dff',f=>`<circle cx="32" cy="34" r="24" fill="${f}" stroke="#555" stroke-width="2"/><circle cx="32" cy="34" r="18" fill="#fff" stroke="#555" stroke-width="1.5"/>${[...Array(12)].map((_,i)=>{const r=i*Math.PI/6;return `<circle cx="${32+Math.sin(r)*15}" cy="${34-Math.cos(r)*15}" r="1.2" fill="#555"/>`}).join('')}<line x1="32" y1="34" x2="32" y2="22" stroke="#333" stroke-width="2.5"/><line x1="32" y1="34" x2="41" y2="38" stroke="#333" stroke-width="2.5"/>`]
 ];
 function mixW(hex,k){const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,f=c=>Math.round(c+(255-c)*k).toString(16).padStart(2,'0');return '#'+f(r)+f(g)+f(b);}
@@ -817,8 +1085,9 @@ const MATS=[
  {pre:'シリコンの',rare:1,soft:true},
  {pre:'銀の',rare:2,g:['#ffffff','#c9ccd1','#8e949c']},
  {pre:'金の',rare:3,g:['#fff7c2','#f2c230','#b8860b']},
- {pre:'プラチナの',rare:4,g:['#ffffff','#dfe7ff','#efd9ff','#c9d6f5']}];
-const ITEMS=[];MATS.forEach((mt,m)=>TOOLS.forEach((tl,ti)=>ITEMS.push({ti,m,name:mt.pre+tl[0],r:mt.rare})));
+ {pre:'プラチナの',rare:4,g:['#ffffff','#dfe7ff','#efd9ff','#c9d6f5']},
+ {pre:'伝説の',rare:5,g:['#ffffff','#b8f4ff','#ffffff','#e4ccff','#b8f4ff'],evo:true}];
+const ITEMS=[];MATS.forEach((mt,m)=>TOOLS.forEach((tl,ti)=>ITEMS.push({ti,m,key:ti+'_'+m,name:mt.pre+tl[0],r:mt.rare})));
 let gid=0;
 function itemSvg(it,size){
   const tl=TOOLS[it.ti],mt=MATS[it.m];gid++;
@@ -829,14 +1098,14 @@ function itemSvg(it,size){
   let body=tl[2](fill);
   if(mt.plastic)body=`<g opacity=".78">${body}</g><path d="M14 14 L24 10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
   if(mt.soft)body=`<g style="filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))">${body.replace(/stroke="#555"/g,'stroke="'+mixW(tl[1],0.1)+'"')}</g>`;
-  const spark=mt.rare===4?`<text x="50" y="14" font-size="14">✨</text><text x="2" y="62" font-size="11">✨</text>`:mt.rare===3?`<text x="50" y="14" font-size="12">✨</text>`:'';
+  const spark=mt.rare===5?`<text x="48" y="14" font-size="15">💎</text><text x="2" y="14" font-size="11">✨</text><text x="2" y="62" font-size="12">✨</text>`:mt.rare===4?`<text x="50" y="14" font-size="14">✨</text><text x="2" y="62" font-size="11">✨</text>`:mt.rare===3?`<text x="50" y="14" font-size="12">✨</text>`:'';
   return `<svg viewBox="0 0 64 64" width="${size}" height="${size}">${defs}${body}${spark}</svg>`;
 }
 const RATE={1:0.6,2:0.28,3:0.1,4:0.02};
-const RLABEL=['','★ ふつう','★★ 銀！','★★★ 金！！','★★★★ プラチナ！！！'],RCOL=['','#888','#7b8794','#d4a017','#9b6bff'];
-if(!data.tools)data.tools={};
+const RLABEL=['','★ ふつう','★★ 銀！','★★★ 金！！','★★★★ プラチナ！！！','★★★★★ 伝説！！！！'],RCOL=['','#888','#7b8794','#d4a017','#9b6bff','#00a8d6'];
 // 前の版で集めたものを引きつぐ
 (function(){
+  if(!data.tools)data.tools={};
   const add=i=>{data.tools[i]=(data.tools[i]||0)+1;};
   let changed=false;
   if(data.goods){ // 道具版（ふつう・銀・金・プラチナ ×7）
@@ -845,36 +1114,53 @@ if(!data.tools)data.tools={};
   if(data.items){ // シール版（ふつう18・レア9・スーパーレア3）
     for(const k in data.items){const i=Number(k),n=data.items[k];const to=i<18?i:i<27?21+(i-18)%7:28+(i-27);for(let c=0;c<n;c++)add(to);}
     delete data.items;changed=true;}
+  // 番号で保存していた分を、道具と材質の名前つきの保存に引っこす
+  if(!data.col)data.col={};
+  if(data.tools){for(const k in data.tools){const i=Number(k),m=Math.floor(i/7),ti0=i%7,ti=ti0<6?ti0:9;const key=ti+'_'+m;data.col[key]=(data.col[key]||0)+data.tools[k];}delete data.tools;changed=true;}
   if(changed)save();
 })();
 
-function allTried(){return data.best.every(b=>b!==null);}
+function allTried(){return data.best.slice(0,MAIN).every(b=>b!==null);}
 function renderGacha(){
-  const box=$('gachaBox');const got=Object.keys(data.tools).length;
-  if(!allTried()){const left=data.best.filter(b=>b===null).length;
+  const box=$('gachaBox');const C=data.col;const got=ITEMS.filter(it=>C[it.key]).length;
+  if(!allTried()){const left=data.best.slice(0,MAIN).filter(b=>b===null).length;
     box.innerHTML=`<div class="capsule" style="font-size:60px;filter:grayscale(1);opacity:.5">🎁</div><div class="lockmsg">5つのステージに 1回ずつ ちょうせんすると ガチャが 出てくるよ！<br>（あと ${left}ステージ）</div>`;return;}
   box.innerHTML=`<div style="font-size:18px;font-weight:bold">コイン ${GACHA_COST}まいで 1回！ 算数グッズを集めよう（${got} / ${ITEMS.length}）</div>`+
     `<button class="btn main gbtn" id="gBtn" ${data.coins<GACHA_COST?'disabled style="opacity:.5"':''}>🎰 ガチャをまわす（🪙${GACHA_COST}）</button>`+
     (data.coins<GACHA_COST?`<div class="lockmsg">コインが あと ${GACHA_COST-data.coins}まい たりないよ</div>`:'')+
-    `<div class="stickers">${ITEMS.map((it,i)=>data.tools[i]?`<div class="stk r${it.r}" title="${it.name}">${itemSvg(it,'78%')}${data.tools[i]>1?`<small>×${data.tools[i]}</small>`:''}</div>`:`<div class="stk">？</div>`).join('')}</div>`+
+    `<div style="font-size:15px;color:#666;margin-top:6px">おなじグッズが <b>3こ</b> たまると <b>しんか</b> できるよ！（2こ使って、1つ上の材質に。1こは のこるよ）<br>いちばん上の「伝説」は しんかでしか 手に入らない！</div>`+
+    `<div class="stickers">${ITEMS.map(it=>{const n=C[it.key]||0;if(!n)return `<div class="stk">${it.r===5?'💎':'？'}</div>`;const evo=n>=3&&it.m<MATS.length-1;return `<div class="stk r${it.r}${evo?' canevo':''}" title="${it.name}" ${evo?`data-evo="${it.key}"`:''}>${itemSvg(it,'78%')}${n>1?`<small>×${n}</small>`:''}${evo?'<span class="evo">しんか</span>':''}</div>`;}).join('')}</div>`+
     (got===ITEMS.length?`<div class="comp" style="display:block">🎊 算数グッズを ぜんぶ集めた！ すごい！ 🎊</div>`:'');
   const b=$('gBtn');if(b&&data.coins>=GACHA_COST)b.onclick=spin;
+  box.querySelectorAll('[data-evo]').forEach(el=>el.onclick=()=>evolve(el.dataset.evo));
 }
 function spin(){
   if(data.coins<GACHA_COST)return;
   data.coins-=GACHA_COST;
   const x=Math.random();const r=x<RATE[4]?4:x<RATE[4]+RATE[3]?3:x<RATE[4]+RATE[3]+RATE[2]?2:1;
-  const pool=ITEMS.map((it,i)=>[it,i]).filter(([it])=>it.r===r);
-  const [it,i]=pick(pool);
-  const isNew=!data.tools[i];data.tools[i]=(data.tools[i]||0)+1;save();
+  const it=pick(ITEMS.filter(x=>x.r===r&&!MATS[x.m].evo));const K=it.key;
+  const isNew=!data.col[K];data.col[K]=(data.col[K]||0)+1;save();
   $('gRare').textContent='';$('gName').textContent='';$('gNew').textContent='';$('gClose').style.visibility='hidden';
   $('gStage').innerHTML='<div class="capsule shake">🎁</div>';$('gModal').classList.add('on');beep([523,587,659,698],.12);
   setTimeout(()=>{
     $('gStage').innerHTML=`<div class="prize">${itemSvg(it,140)}</div>`;
     $('gRare').textContent=RLABEL[r];$('gRare').style.color=RCOL[r];
-    $('gName').textContent=it.name;$('gNew').textContent=isNew?'NEW！ はじめてゲット！':'もっているグッズ（'+data.tools[i]+'こ目）';
+    $('gName').textContent=it.name;$('gNew').textContent=isNew?'NEW！ はじめてゲット！':'もっているグッズ（'+data.col[K]+'こ目）';
     $('gClose').style.visibility='visible';r>=3?sFan():sGood();
   },1000);
+}
+function evolve(key){
+  const from=ITEMS.find(x=>x.key===key);if(!from||(data.col[key]||0)<3)return;
+  const to=ITEMS.find(x=>x.ti===from.ti&&x.m===from.m+1);if(!to)return;
+  data.col[key]-=2;const isNew=!data.col[to.key];data.col[to.key]=(data.col[to.key]||0)+1;save();
+  $('gRare').textContent='';$('gName').textContent='';$('gNew').textContent='';$('gClose').style.visibility='hidden';
+  $('gStage').innerHTML=`<div class="capsule shake" style="font-size:20px">${itemSvg(from,120)}</div><div style="font-weight:bold;font-size:20px">しんか ちゅう…</div>`;$('gModal').classList.add('on');beep([392,523,659,784,1047],.14);
+  setTimeout(()=>{
+    $('gStage').innerHTML=`<div style="font-size:22px;font-weight:bold;color:#e8692c">✨ しんか せいこう！ ✨</div><div class="prize">${itemSvg(to,140)}</div>`;
+    $('gRare').textContent=RLABEL[to.r];$('gRare').style.color=RCOL[to.r];
+    $('gName').textContent=from.name+' → '+to.name;$('gNew').textContent=isNew?'NEW！ はじめてゲット！':'';
+    $('gClose').style.visibility='visible';sFan();
+  },1300);
 }
 $('gClose').onclick=()=>{$('gModal').classList.remove('on');renderHome();};
 renderHome();
