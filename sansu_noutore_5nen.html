@@ -140,7 +140,7 @@ h1 small{font-size:16px;color:#888;margin-left:6px}
 <div id="home" class="screen on">
   <header><h1>算数のうトレ<small>5年</small></h1><span class="pill" id="coinPill">🪙 0</span></header>
   <div class="grid" id="stageGrid"></div>
-  <div class="sec" id="revSec" style="display:none">📘 5年の ふくしゅう（パスコードなしで いつでも ちょうせんできるよ）</div>
+  <div class="sec" id="revSec" style="display:none">📘 4年の ふくしゅう（パスコードなしで いつでも ちょうせんできるよ）</div>
   <div class="grid" id="revGrid"></div>
   <div class="sec">🎰 ガチャ</div>
   <div class="gacha" id="gachaBox"></div>
@@ -438,6 +438,202 @@ function makeRound(si){
   return qs;
 }
 
+// 4年のふくしゅう
+const GENS4=(function(){
+// ===== 問題づくり =====
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fmt(x){return String(parseFloat(Number(x).toFixed(6)));}
+function hl(s){s=String(s);if(s.indexOf('.')<0)return s+'<span class="dot ghost">.</span>';return s.replace('.','<span class="dot">.</span>');}
+function makeChoices(correct,cands,fallback){
+  const out=[];
+  for(const c of shuffle(cands)){const s=String(c);if(!/\.\d{5,}/.test(s)&&s!==correct&&!out.includes(s)&&s!=='NaN'&&s!=='0'&&s.indexOf('-')<0)out.push(s);if(out.length===3)break;}
+  let guard=0;
+  while(out.length<3&&guard<200){guard++;const s=String(fallback());if(!/\.\d{5,}/.test(s)&&s!==correct&&!out.includes(s)&&s.indexOf('-')<0&&s!=='0')out.push(s);}
+  return shuffle([correct,...out]);
+}
+function shiftBox(from,to,dir,k,sign,n){
+  return `<div class="shift"><div class="num">${hl(from)}</div>`+
+    `<div class="hop">${sign} ${n}<br><b>小数点が${dir}へ ${k}けた ぴょん！</b></div>`+
+    `<div class="num">${hl(to)}</div></div>`;
+}
+
+// ===== 4年 =====
+const U4=['万','億','兆'];
+// ステージ1：大きい数とわり算の暗算
+function genStage1(){
+  const t=Math.random();
+  if(t<0.4){
+    const u=pick(['万','億']);
+    const ops=[['10倍',1],['100倍',2],['10分の1',-1]];
+    const [label,k]=pick(ops);
+    let a;
+    if(k<0){a=rnd(2,99)*10;}else{a=k===2?rnd(2,9):rnd(2,99);}
+    const val=a*Math.pow(10,k);
+    const toStr=v=>{ // v in 単位u
+      if(v>=10000){const nu=U4[U4.indexOf(u)+1];return (v/10000)+nu;}
+      return v+u;};
+    const A=toStr(val);
+    const cands=[-2,-1,1,2,3].map(j=>a*Math.pow(10,k+j)).filter(v=>Number.isInteger(v)&&v>0).map(toStr).filter(s=>s.indexOf('.')<0);
+    return {q:`${a}${u} の ${label} は？`,ans:A,choices:makeChoices(A,cands,()=>toStr(a*rnd(2,9))),
+      exp:`<p class="tip">10倍すると 位が<b>1つ上がる</b>（右に0が1こつく）<br>100倍すると 位が<b>2つ上がる</b><br>10分の1にすると 位が<b>1つ下がる</b>（右の0が1こへる）</p><p>${a}${u} → <b>${A}</b></p><p class="tip">一万の1万倍が一億、一億の1万倍が一兆</p>`};
+  }else if(t<0.7){
+    const d=rnd(2,9)*10,q=rnd(2,9);const n=d*q;
+    const A=String(q);
+    return {q:`${n} ÷ ${d} = ?`,ans:A,choices:makeChoices(A,[q*10,q+1,q-1,q*100,q+2].map(String),()=>String(rnd(2,30))),
+      exp:`<p class="tip"><b>10のまとまり</b>で考えよう</p><div class="steps"><div>${n} は 10が <b>${n/10}</b>こ、${d} は 10が <b>${d/10}</b>こ</div><div>${n/10} ÷ ${d/10} ＝ <b>${q}</b></div></div>`};
+  }else{
+    let d,q,r,n;do{d=rnd(3,9);q=rnd(3,12);r=rnd(1,d-1);n=d*q+r;}while(n>99);
+    const f=(a,b)=>`${a} あまり ${b}`;
+    const A=f(q,r);
+    const cands=[f(q-1,r+d),f(q+1,r),r+1<d?f(q,r+1):f(q,r-1),f(q,0),r>1?f(q,r-1):f(q-1,d)];
+    return {q:`${n} ÷ ${d} = ?`,ans:A,choices:makeChoices(A,cands,()=>f(q+rnd(-2,2),rnd(1,d-1))),
+      exp:`<div class="steps"><div>${d}のだんで ${n}をこえない一番大きい数： <b>${d} × ${q} ＝ ${d*q}</b></div><div>のこり： ${n} − ${d*q} ＝ <b>${r}</b></div></div><p class="tip">あまりは <b>わる数（${d}）より小さく</b>なるよ</p><p>答え：<b>${A}</b></p>`};
+  }
+}
+// ステージ2：がい数
+function roundTo(n,p){return Math.round(n/p)*p;}
+function genStage2(){
+  if(Math.random()<0.65){
+    const [pname,p,lower]=pick([['百',100,'十'],['千',1000,'百'],['一万',10000,'千']]);
+    let n;do{n=rnd(p*1.2,p*99);}while(n%p===0);
+    const ans=roundTo(n,p);const A=String(ans);
+    const down=Math.floor(n/p)*p,up=down+p;
+    const s=String(n);const idx=s.length-String(p).length+1; // position of next lower digit
+    const marked=s.slice(0,idx)+'<span class="dot" style="font-size:1em">'+s[idx]+'</span>'+s.slice(idx+1);
+    return {q:`${n} を四捨五入して、${pname}の位までのがい数にすると？`,ans:A,
+      choices:makeChoices(A,[down,up,roundTo(n,p/10),roundTo(n,p*10)].map(String),()=>String(ans+rnd(-3,3)*p)),
+      exp:`<p class="tip">${pname}の位までにするときは、1つ下の <b>${lower}の位</b>を見る<br>0〜4 → 切り捨て　5〜9 → 切り上げ</p><div class="shift"><div class="num">${marked}</div><div class="hop">${lower}の位は <b>${s[idx]}</b><br>${Number(s[idx])>=5?'切り上げ':'切り捨て'}</div><div class="num">${A}</div></div>`};
+  }else{
+    const a=rnd(11,89)*10+rnd(1,9)-(Math.random()<.5?0:0),b=rnd(11,89)*10+rnd(1,9);
+    const plus=Math.random()<0.6;
+    const x=Math.max(a,b),y=Math.min(a,b);
+    const ra=roundTo(x,100),rb=roundTo(y,100);
+    const ans=plus?ra+rb:ra-rb;const A='およそ'+ans;
+    const exact=plus?x+y:x-y;
+    return {q:`${x} ${plus?'+':'−'} ${y} を、百の位までのがい数で見積もると？`,ans:A,
+      choices:makeChoices(A,[ans+100,ans-100,ans+200,exact,Math.floor(x/100)*100+(plus?1:-1)*Math.floor(y/100)*100].map(v=>'およそ'+v),()=>'およそ'+(ans+rnd(-4,4)*100)),
+      exp:`<p class="tip">先にそれぞれを <b>百の位までのがい数</b>にしてから計算</p><div class="steps"><div>${x} → <b>${ra}</b>　${y} → <b>${rb}</b></div><div>${ra} ${plus?'+':'−'} ${rb} ＝ <b>${ans}</b></div></div>`};
+  }
+}
+// ステージ3：計算のきまり
+function genStage3(){
+  const t=Math.random();
+  const ord=`<p class="tip">計算のじゅんばん：① <b>（ ）の中</b> → ② <b>× と ÷</b> → ③ <b>＋ と −</b></p>`;
+  if(t<0.25){
+    const a=rnd(2,20),b=rnd(2,9),c=rnd(2,9);const ans=a+b*c;const A=String(ans);
+    return {q:`${a} + ${b} × ${c} = ?`,ans:A,choices:makeChoices(A,[(a+b)*c,a*b+c,a+b+c,ans+10].map(String),()=>String(ans+rnd(-9,9))),
+      exp:ord+`<div class="steps"><div>先に ${b} × ${c} ＝ <b>${b*c}</b></div><div>${a} + ${b*c} ＝ <b>${ans}</b></div></div>`};
+  }else if(t<0.45){
+    const c=rnd(2,9),q=rnd(2,9),b=rnd(1,20),a=c*q+b;
+    // (a - b) ÷ c
+    const A=String(q);
+    return {q:`(${a} − ${b}) ÷ ${c} = ?`,ans:A,
+      choices:makeChoices(A,[Number.isInteger(b/c)?a-b/c:null,q+1,q*2,a-b].filter(v=>v!==null).map(String),()=>String(rnd(2,40))),
+      exp:ord+`<div class="steps"><div>先に（ ）の中：${a} − ${b} ＝ <b>${a-b}</b></div><div>${a-b} ÷ ${c} ＝ <b>${q}</b></div></div>`};
+  }else if(t<0.65){
+    const c=rnd(2,9),q=rnd(2,9),a=rnd(c*q+1,c*q+40),b=c*q;
+    const ans=a-q;const A=String(ans);
+    return {q:`${a} − ${b} ÷ ${c} = ?`,ans:A,
+      choices:makeChoices(A,[Number.isInteger((a-b)/c)?(a-b)/c:a-b,ans-10,ans+1,a+q].map(String),()=>String(ans+rnd(-9,9))),
+      exp:ord+`<div class="steps"><div>先に ${b} ÷ ${c} ＝ <b>${q}</b></div><div>${a} − ${q} ＝ <b>${ans}</b></div></div>`};
+  }else{
+    const [x,y,p]=pick([[25,4,100],[125,8,1000],[50,2,100],[20,5,100]]);
+    const n=rnd(2,9);const ans=n*p;const A=String(ans);
+    const form=Math.random()<.5?`${x} × ${n} × ${y}`:`${y} × ${n} × ${x}`;
+    return {q:`${form} = ?`,ans:A,choices:makeChoices(A,[ans*10,ans/10,n*x,n*x*10,ans+p].map(String),()=>String(ans+rnd(-5,5)*10)),
+      exp:`<p class="tip">かけ算は じゅんばんを入れかえてもOK！<br><b>${x} × ${y} ＝ ${p}</b> を先にすると かんたん</p><div class="steps"><div>${x} × ${y} ＝ <b>${p}</b></div><div>${p} × ${n} ＝ <b>${ans}</b></div></div>`};
+  }
+}
+// ステージ4：小数と分数のしくみ
+const fr=(d,n)=>`${d}分の${n}`, mx=(w,d,n)=>`${w}と${d}分の${n}`;
+function genStage4(){
+  const t=Math.random();
+  if(t<0.25){
+    let k;do{k=rnd(11,99);}while(k%10===0);
+    if(Math.random()<.5){const A=fmt(k/10);
+      return {q:`0.1 を ${k}こ 集めた数は？`,ans:A,choices:makeChoices(A,[String(k),fmt(k/100),fmt(k*10),fmt(k/1000)],()=>fmt(k/Math.pow(10,rnd(0,3)))),
+        exp:`<p class="tip"><b>0.1 が10こで 1</b></p><div class="steps"><div>${k}こ ＝ 10こが ${Math.floor(k/10)}つ と ${k%10}こ</div><div>→ ${Math.floor(k/10)} と 0.${k%10} で <b>${A}</b></div></div>`};}
+    const A=k+'こ';
+    return {q:`${fmt(k/10)} は、0.1 を 何こ 集めた数？`,ans:A,choices:makeChoices(A,[(k*10)+'こ',fmt(k/10)+'こ',Math.floor(k/10)+'こ',(k%10)+'こ'],()=>rnd(2,200)+'こ'),
+      exp:`<p class="tip"><b>1 は 0.1 が10こ</b></p><div class="steps"><div>${Math.floor(k/10)} は 0.1 が ${Math.floor(k/10)*10}こ、0.${k%10} は 0.1 が ${k%10}こ</div><div>あわせて <b>${A}</b></div></div>`};
+  }else if(t<0.45){
+    const big=Math.random()<.5;
+    const set=new Set();
+    while(set.size<4){const v=Math.random()<.5?rnd(1,99)/100:rnd(1,19)/10;set.add(fmt(v));}
+    const arr=[...set];const sorted=arr.slice().sort((a,b)=>Number(a)-Number(b));
+    const A=big?sorted[3]:sorted[0];
+    return {q:`いちばん ${big?'大きい':'小さい'} 数は？`,ans:A,choices:shuffle(arr),
+      exp:`<p class="tip">まず <b>一の位</b>、同じなら <b>10分の1の位</b>、つぎに <b>100分の1の位</b> の順にくらべる<br>けた数が多いほうが大きいとはかぎらないよ</p><p>小さいじゅん：${sorted.join(' ＜ ')}</p>`};
+  }else if(t<0.75){
+    const d=rnd(3,9),w=rnd(1,4),n=rnd(1,d-1);const top=w*d+n;
+    const A=mx(w,d,n);
+    const cands=[mx(w-1>0?w-1:w+1,d,n),mx(w,d,n+1<d?n+1:n-1>0?n-1:d-1),mx(w+1,d,n),mx(Math.floor(top/10)||1,d,top%10||1),mx(w,top,d)];
+    return {q:`${fr(d,top)} を 帯分数にすると？`,ans:A,choices:makeChoices(A,cands,()=>mx(rnd(1,5),d,rnd(1,d-1))),
+      exp:`<p class="tip"><b>${fr(d,d)} ＝ 1</b>　分子を分母でわってみよう</p><div class="steps"><div>${top} ÷ ${d} ＝ <b>${w} あまり ${n}</b></div><div>→ 1が ${w}こ と ${fr(d,n)} で <b>${A}</b></div></div>`};
+  }else{
+    const d=rnd(3,9),w=rnd(1,4),n=rnd(1,d-1);const top=w*d+n;
+    const A=fr(d,top);
+    const cands=[fr(d,w+n),fr(d,w*n),fr(d,top+1),fr(d,top-1),fr(d*w,n)];
+    return {q:`${mx(w,d,n)} を 仮分数にすると？`,ans:A,choices:makeChoices(A,cands,()=>fr(d,rnd(d+1,d*5))),
+      exp:`<p class="tip"><b>1 ＝ ${fr(d,d)}</b></p><div class="steps"><div>${w} は ${fr(d,1)} が ${d} × ${w} ＝ <b>${w*d}こ</b></div><div>${w*d} ＋ ${n} ＝ ${top} → <b>${A}</b></div></div>`};
+  }
+}
+// ステージ5：角の大きさ
+function lineSvg(a){
+  const r=a*Math.PI/180;const x=150+90*Math.cos(Math.PI-r),y=110-90*Math.sin(Math.PI-r);
+  return `<svg width="300" height="130" style="display:block;margin:6px auto"><line x1="20" y1="110" x2="280" y2="110" stroke="#555" stroke-width="4"/><line x1="150" y1="110" x2="${x}" y2="${y}" stroke="#e8692c" stroke-width="4"/><text x="200" y="100" font-size="18" font-weight="bold">${a}°</text><text x="80" y="100" font-size="18" font-weight="bold" fill="#e05555">？</text></svg>`;
+}
+const ANG=v=>v+'°';
+function angC(A,ans,c){return makeChoices(A,c.filter(v=>v>0&&v!==ans).map(ANG),()=>ANG(Math.max(5,ans+rnd(-6,6)*5)));}
+function genStage5(){
+  const t=Math.random();
+  const tri=`<p class="tip">三角じょうぎの角は <b>30°・60°・90°</b> と <b>45°・45°・90°</b></p>`;
+  if(t<0.17){
+    const angs=[30,45,60,90];let a,b;do{a=pick(angs);b=pick(angs);}while(a===b);
+    const ans=a+b;const A=ANG(ans);
+    return {q:`三角じょうぎの ${a}° と ${b}° を合わせた角は？`,ans:A,choices:angC(A,ans,[ans+10,ans-10,ans+15,ans-15,Math.abs(a-b)]),
+      exp:tri+`<p>合わせる → たし算：${a}° ＋ ${b}° ＝ <b>${A}</b></p>`};
+  }else if(t<0.3){
+    const [a,b]=pick([[90,45],[90,60],[90,30],[60,45],[45,30],[60,30]]);
+    const ans=a-b;const A=ANG(ans);
+    return {q:`三角じょうぎの ${a}° の角に ${b}° の角を重ねた。はみ出した角は？`,ans:A,choices:angC(A,ans,[a+b,ans+10,ans+5,ans-5,ans*2]),
+      exp:tri+`<p>重ねてはみ出した部分 → ひき算：${a}° − ${b}° ＝ <b>${A}</b></p>`};
+  }else if(t<0.47){
+    const a=rnd(4,16)*10+pick([0,5]);const ans=180-a;const A=ANG(ans);
+    return {q:`一直線の角を2つに分けた。かたほうが ${a}° のとき、もうかたほうは？`,ans:A,
+      choices:angC(A,ans,[360-a,ans+10,ans-10,Math.abs(a-90),ans+20]),
+      exp:lineSvg(a)+`<p class="tip"><b>一直線の角 ＝ 180°</b>（直角2つ分）</p><p>180° − ${a}° ＝ <b>${A}</b></p>`};
+  }else if(t<0.6){
+    const a=rnd(19,34)*10+pick([0,5]);const ans=360-a;const A=ANG(ans);
+    return {q:`${a}° の角は、一回りの角より 何度 小さい？`,ans:A,
+      choices:angC(A,ans,[a-180,ans+10,180-ans,ans-10,ans+20]),
+      exp:`<p class="tip"><b>一回りの角 ＝ 360°</b>（直角4つ分、一直線2つ分）</p><p>360° − ${a}° ＝ <b>${A}</b></p>`};
+  }else if(t<0.72){
+    const a=rnd(1,17)*10;const ans=180+a;const A=ANG(ans);
+    return {q:`一直線の角より ${a}° 大きい角は 何度？`,ans:A,choices:angC(A,ans,[180-a,360-a,ans+10,90+a,ans-10]),
+      exp:`<p class="tip">180°より大きい角は、<b>180° ＋ のこり</b> で考えよう</p><p>180° ＋ ${a}° ＝ <b>${A}</b></p>`};
+  }else if(t<0.84){
+    const n=rnd(1,4);const ans=90*n;const A=ANG(ans);const name={1:'直角',2:'直角2つ分',3:'直角3つ分',4:'直角4つ分'}[n];
+    return {q:`${name} の角は 何度？`,ans:A,choices:angC(A,ans,[ans+90,ans-90,ans*2,100*n,ans+45]),
+      exp:`<p class="tip"><b>直角 ＝ 90°</b><br>直角2つ分 ＝ 一直線 ＝ 180°　直角4つ分 ＝ 一回り ＝ 360°</p><p>90° × ${n} ＝ <b>${A}</b></p>`};
+  }else{
+    const m=pick([5,10,15,20,25,30,40,45]);const ans=m*6;const A=ANG(ans);
+    return {q:`時計の長いはりが ${m}分 で回る角度は？`,ans:A,choices:angC(A,ans,[ans+30,ans-30,m*5,m*10,ans*2]),
+      exp:`<p class="tip">長いはりは 60分で 一回り（360°）<br>だから <b>1分で 6°</b>、5分で 30°</p><p>6° × ${m} ＝ <b>${A}</b></p>`};
+  }
+}
+const GENS=[genStage1,genStage2,genStage3,genStage4,genStage5];
+function makeRound(si){
+  const qs=[],seen=new Set();let guard=0;
+  while(qs.length<20&&guard<500){guard++;const q=GENS[si]();const key=q.q+'|'+q.ans;if(seen.has(key))continue;seen.add(key);qs.push(q);}
+  return qs;
+}
+
+return GENS;})();
+GENS.push(...GENS4);
+
 
 // ===== 分数の表示 =====
 function vx(s){return s.split(/(<[^>]+>)/).map(p=>p[0]==='<'?p:p.replace(/(^|[^A-Za-z])([xy])(?=$|[^A-Za-z]|cm|km|mm|g|L)/g,'$1<span class="var">$2</span>')).join('');}
@@ -452,7 +648,12 @@ const STAGES=[
  {name:'偶数・奇数と倍数',chara:'名探偵キツネ',color:'#e8692c',catchy:'その数、3の倍数とにらんだ！',good:['名推理！','見事な推理だ！','さえてるね！']},
  {name:'倍数と約数',chara:'パンダ博士',color:'#555555',catchy:'あわてず、ゆっくり見つけるのじゃ',good:['うむ、見事じゃ','よく見つけたのう','さすがじゃ！']},
  {name:'単位の換算',chara:'旅人トラ',color:'#d9822b',catchy:'1mは100cm、どこまでも行くぞ！',good:['ナイス・トラベル！','どこまでも行けるぞ！','いいぞ、その調子！']},
- {name:'割合の基本',chara:'魔法使いユニコーン',color:'#a259d9',catchy:'パーセントの魔法、かけちゃうよ！',good:['まほう成功！','キラキラ正解！','すてき！']}
+ {name:'割合の基本',chara:'魔法使いユニコーン',color:'#a259d9',catchy:'パーセントの魔法、かけちゃうよ！',good:['まほう成功！','キラキラ正解！','すてき！']},
+ {name:'大きい数とわり算',chara:'カエルのピョン太',color:'#3fae5a',catchy:'4年の ふくしゅうだ、ぴょーん！',good:['ぴょーん！正解！','いいジャンプ！','その調子！'],review:true},
+ {name:'がい数',chara:'名探偵キツネ',color:'#e8692c',catchy:'4年の ふくしゅう、見ぬいてみせる！',good:['名推理！','見事な推理だ！','さえてるね！'],review:true},
+ {name:'計算のきまり',chara:'パンダ博士',color:'#555555',catchy:'4年の ふくしゅうじゃ、じゅんばんどおりにな',good:['うむ、見事じゃ','よく見つけたのう','さすがじゃ！'],review:true},
+ {name:'小数と分数',chara:'旅人トラ',color:'#d9822b',catchy:'4年の 道を もう一度 旅するぞ！',good:['ナイス・トラベル！','どこまでも行けるぞ！','いいぞ、その調子！'],review:true},
+ {name:'角の大きさ',chara:'魔法使いユニコーン',color:'#a259d9',catchy:'4年の 魔法を 思い出そう！',good:['まほう成功！','キラキラ正解！','すてき！'],review:true}
 ];
 const RANKS=[null,{n:'ブロンズ',c:'r1'},{n:'シルバー',c:'r2'},{n:'ゴールド',c:'r3'},{n:'レインボー',c:'r4'}];
 function rankOf(s){return s>=100?4:s>=90?3:s>=70?2:1;}
