@@ -118,6 +118,10 @@ h1 small{font-size:16px;color:#888;margin-left:6px}
 @keyframes pop2{0%{transform:scale(.2)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
 .rarity{font-size:26px;font-weight:bold;margin:6px 0}
 @media(max-width:600px){.stickers{grid-template-columns:repeat(6,1fr)}}
+/* 伝説の演出 */
+.rain{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.rain span{position:absolute;top:-60px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
 /* パスコード */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:10}
 .modal.on{display:flex}
@@ -154,7 +158,7 @@ h1 small{font-size:16px;color:#888;margin-left:6px}
   <div class="top"><img class="chara" id="pChara" alt=""><div class="bubble" id="pBubble"></div></div>
   <div class="stat"><span class="pill" id="pNo">1 / 20</span><span class="pill" id="pScore">0 点</span><span class="pill" id="pCombo">🔥 0</span><span class="pill" id="pCoin">🪙 0</span><button class="btn sub" id="quitBtn" style="margin-left:auto;font-size:15px;padding:6px 12px">やめる</button></div>
   <div class="bar"><div id="pBar" style="width:0"></div></div>
-  <div class="qbox" id="pQ"></div><div id="pFig" style="background:#fff;border-radius:16px;margin:-6px 0 12px;display:none"></div>
+  <div id="pHard" style="display:none;text-align:center;margin:-4px 0 6px"><span style="background:#ff6b3d;color:#fff;font-weight:bold;border-radius:999px;padding:4px 16px;font-size:18px">🔥 むずかしい問題！ 正解すると コイン2ばい</span></div><div class="qbox" id="pQ"></div><div id="pFig" style="background:#fff;border-radius:16px;margin:-6px 0 12px;display:none"></div>
   <div class="choices" id="pChoices"></div>
   <div class="exp" id="pExp"><div class="head">おしい！ 正しい答えは <span id="pAns"></span></div><div id="pExpBody"></div><button class="btn main next" id="nextBtn">つぎへ ▶</button></div>
 </div>
@@ -1009,7 +1013,7 @@ function showQ(){
   const q=qs[qi];
   $('pNo').textContent=`${qi+1} / 20`;$('pScore').textContent=`${score} 点`;$('pCombo').textContent=`🔥 ${combo}`;$('pCoin').textContent=`🪙 ${gotCoin}`;
   $('pBar').style.width=(qi/20*100)+'%';
-  $('pQ').innerHTML=fx(q.q);$('pFig').innerHTML=fx(q.fig||'');$('pFig').style.display=q.fig?'block':'none';$('pQ').style.fontSize=q.q.length>30?'24px':q.q.length>18?'32px':'';$('pExp').classList.remove('on');
+  q.hard=!!q.fig||q.q.length>30;$('pHard').style.display=q.hard?'block':'none';$('pQ').innerHTML=fx(q.q);$('pFig').innerHTML=fx(q.fig||'');$('pFig').style.display=q.fig?'block':'none';$('pQ').style.fontSize=q.q.length>30?'24px':q.q.length>18?'32px':'';$('pExp').classList.remove('on');
   const box=$('pChoices');box.innerHTML='';
   q.choices.forEach(c=>{const b=document.createElement('button');b.className='ch';b.innerHTML=fx(c);b.dataset.v=c;if(c.length>16){b.style.fontSize='19px';b.style.textAlign='left';b.style.padding='12px 14px';b.style.lineHeight='1.5';}b.disabled=true;b.onclick=()=>answer(b,c);box.appendChild(b);});
   locked=true;setTimeout(()=>{locked=false;box.querySelectorAll('.ch').forEach(b=>b.disabled=false);},400);
@@ -1023,8 +1027,8 @@ function answer(btn,c){
   $('pChoices').querySelectorAll('.ch').forEach(b=>{b.disabled=true;if(b.dataset.v===q.ans)b.classList.add('good');});
   if(c===q.ans){
     score+=5;combo++;maxCombo=Math.max(maxCombo,combo);
-    let add=1;if(combo%5===0)add+=3;gotCoin+=add;
-    sGood();popup(combo%5===0?`🔥${combo}コンボ！`:'⭕',combo%5===0?'#ff8c42':'#3fae5a');
+    let add=q.hard?2:1;if(combo%5===0)add+=3;gotCoin+=add;
+    sGood();popup(combo%5===0?`🔥${combo}コンボ！`:q.hard?'⭕ 🪙×2':'⭕',combo%5===0?'#ff8c42':'#3fae5a');
     say(combo>=3?`${pick(st.good)} ${combo}コンボ！`:pick(st.good));
     $('pScore').textContent=`${score} 点`;$('pCombo').textContent=`🔥 ${combo}`;$('pCoin').textContent=`🪙 ${gotCoin}`;
     setTimeout(next,650);
@@ -1128,8 +1132,8 @@ function renderGacha(){
   box.innerHTML=`<div style="font-size:18px;font-weight:bold">コイン ${GACHA_COST}まいで 1回！ 算数グッズを集めよう（${got} / ${ITEMS.length}）</div>`+
     `<button class="btn main gbtn" id="gBtn" ${data.coins<GACHA_COST?'disabled style="opacity:.5"':''}>🎰 ガチャをまわす（🪙${GACHA_COST}）</button>`+
     (data.coins<GACHA_COST?`<div class="lockmsg">コインが あと ${GACHA_COST-data.coins}まい たりないよ</div>`:'')+
-    `<div style="font-size:15px;color:#666;margin-top:6px">おなじグッズが <b>3こ</b> たまると <b>しんか</b> できるよ！（2こ使って、1つ上の材質に。1こは のこるよ）<br>いちばん上の「伝説」は しんかでしか 手に入らない！</div>`+
-    `<div class="stickers">${ITEMS.map(it=>{const n=C[it.key]||0;if(!n)return `<div class="stk">${it.r===5?'💎':'？'}</div>`;const evo=n>=3&&it.m<MATS.length-1;return `<div class="stk r${it.r}${evo?' canevo':''}" title="${it.name}" ${evo?`data-evo="${it.key}"`:''}>${itemSvg(it,'78%')}${n>1?`<small>×${n}</small>`:''}${evo?'<span class="evo">しんか</span>':''}</div>`;}).join('')}</div>`+
+    `<div style="font-size:15px;color:#666;margin-top:6px">おなじグッズが <b>2こ</b> あれば、<b>コイン</b>を はらって <b>しんか</b> できるよ！（1こを使って 1つ上の材質に。1こは のこるよ）<br>しんかに使うコイン：ふつう🪙10・銀🪙20・金🪙30・プラチナ🪙50・伝説🪙80<br>いちばん上の「伝説」は しんかでしか 手に入らない！</div>`+
+    `<div class="stickers">${ITEMS.map(it=>{const n=C[it.key]||0;if(!n)return `<div class="stk">${it.r===5?'💎':'？'}</div>`;const evo=n>=2&&it.m<MATS.length-1;const ec=evo?evoCost(it):0;const ok=evo&&data.coins>=ec;return `<div class="stk r${it.r}${ok?' canevo':''}" title="${it.name}" ${ok?`data-evo="${it.key}"`:''}>${itemSvg(it,'78%')}${n>1?`<small>×${n}</small>`:''}${evo?`<span class="evo" style="${ok?'':'background:#bbb'}">しんか🪙${ec}</span>`:''}</div>`;}).join('')}</div>`+
     (got===ITEMS.length?`<div class="comp" style="display:block">🎊 算数グッズを ぜんぶ集めた！ すごい！ 🎊</div>`:'');
   const b=$('gBtn');if(b&&data.coins>=GACHA_COST)b.onclick=spin;
   box.querySelectorAll('[data-evo]').forEach(el=>el.onclick=()=>evolve(el.dataset.evo));
@@ -1149,10 +1153,19 @@ function spin(){
     $('gClose').style.visibility='visible';r>=3?sFan():sGood();
   },1000);
 }
+function legendRain(){
+  const box=document.createElement('div');box.className='rain';
+  for(let i=0;i<90;i++){const s=document.createElement('span');s.textContent=Math.random()<0.55?'💎':'✨';
+    s.style.left=Math.random()*100+'vw';s.style.fontSize=(18+Math.random()*30)+'px';
+    s.style.animationDuration=(2.2+Math.random()*2.3)+'s';s.style.animationDelay=(Math.random()*2.5)+'s';box.appendChild(s);}
+  document.body.appendChild(box);setTimeout(()=>beep([1047,1319,1568,2093],.2),300);
+  setTimeout(()=>box.remove(),7500);
+}
+function evoCost(it){const to=ITEMS.find(x=>x.ti===it.ti&&x.m===it.m+1);return to?[0,10,20,30,50,80][to.r]:0;}
 function evolve(key){
-  const from=ITEMS.find(x=>x.key===key);if(!from||(data.col[key]||0)<3)return;
+  const from=ITEMS.find(x=>x.key===key);if(!from||(data.col[key]||0)<2||data.coins<evoCost(from))return;
   const to=ITEMS.find(x=>x.ti===from.ti&&x.m===from.m+1);if(!to)return;
-  data.col[key]-=2;const isNew=!data.col[to.key];data.col[to.key]=(data.col[to.key]||0)+1;save();
+  data.coins-=evoCost(from);data.col[key]-=1;const isNew=!data.col[to.key];data.col[to.key]=(data.col[to.key]||0)+1;save();
   $('gRare').textContent='';$('gName').textContent='';$('gNew').textContent='';$('gClose').style.visibility='hidden';
   $('gStage').innerHTML=`<div class="capsule shake" style="font-size:20px">${itemSvg(from,120)}</div><div style="font-weight:bold;font-size:20px">しんか ちゅう…</div>`;$('gModal').classList.add('on');beep([392,523,659,784,1047],.14);
   setTimeout(()=>{
@@ -1160,6 +1173,7 @@ function evolve(key){
     $('gRare').textContent=RLABEL[to.r];$('gRare').style.color=RCOL[to.r];
     $('gName').textContent=from.name+' → '+to.name;$('gNew').textContent=isNew?'NEW！ はじめてゲット！':'';
     $('gClose').style.visibility='visible';sFan();
+    if(to.r===5)legendRain();
   },1300);
 }
 $('gClose').onclick=()=>{$('gModal').classList.remove('on');renderHome();};
